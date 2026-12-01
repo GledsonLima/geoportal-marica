@@ -7,7 +7,7 @@
   <!--
   ======================================================================
   SIGWEB SBN MARICÁ — frontend estático
-  VERSÃO: v3.4.0 — interface, índice, áreas prioritárias, fichas de SbN, medir, relatório e camadas auxiliares
+  VERSÃO: v3.5.0 — fichas finais de SbN em imagem e novo catálogo de mapas base
 
   Dados: PostgreSQL/PostGIS + API REST (PostgREST), chave pública + RLS somente leitura
   Hospedagem: GitHub Pages (arquivos estáticos, sem servidor próprio)
@@ -32,6 +32,12 @@
     app.js         inicialização e ligação entre as partes
 
   CHANGELOG
+  v3.5.0 Fichas finais de SbN (43, diagramadas pela equipe) exibidas como imagem,
+         com ampliar (zoom e arraste), baixar e versão em texto acessível;
+         cartões da lista com a ilustração. Mapas base em grupos (Neutros, Ruas,
+         Relevo, Imagem): + Ruas e Topográfico da Esri, OSM Humanitário,
+         OpenTopoMap, Satélite com rótulos e, com chave, CARTO Voyager,
+         Positron e Dark Matter (URL da CARTO corrigida: rastertiles/…?key=).
   v3.4.0 Camadas Auxiliares (bairros, Unidades de Conservação, zoneamento da LC
          400/2025 e corpos hídricos), carregadas sob demanda, com "Mostrar rótulos"
          único; grupo "Temas Estratégicos de Adaptação Climática" com nomes
@@ -60,7 +66,7 @@
   <title>SIGWEB SBN Maricá</title>
   <link rel="icon" href="img/logo-marica.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@9.2.4/ol.css">
-  <link rel="stylesheet" href="css/estilo.css?v=3.4.0">
+  <link rel="stylesheet" href="css/estilo.css?v=3.5.0">
 </head>
 <body>
 
@@ -352,7 +358,7 @@
       <section class="painel-secao" data-secao="mapa-base" hidden>
         <div class="ctrl-linha"><span class="rotulo-ferr">Escolha o mapa de fundo</span>
           <button type="button" class="info-btn" aria-expanded="false" aria-controls="info-basemap" aria-label="Explicação: mapas base" title="O que é isto?"><svg class="icone" aria-hidden="true"><use href="#i-sobre"></use></svg></button></div>
-        <div class="info-texto" id="info-basemap" hidden>A miniatura é um tile real do provedor, na altura de Maricá — se ela aparecer, o mapa base está respondendo. Se um provedor falhar durante o uso, o portal volta sozinho para o OpenStreetMap e avisa.</div>
+        <div class="info-texto" id="info-basemap" hidden>Os mapas <strong>neutros</strong> deixam as cores do risco climático mais legíveis; os de <strong>ruas</strong>, <strong>relevo</strong> e <strong>satélite</strong> ajudam a localizar e interpretar o território. A miniatura é um tile real do provedor, na altura de Maricá — se ela aparecer, o mapa base está respondendo. Se um provedor falhar durante o uso, o portal volta sozinho para o OpenStreetMap e avisa.</div>
         <div id="basemap-list" class="basemap-list" role="radiogroup" aria-label="Mapa base"></div>
       </section>
 
@@ -459,7 +465,7 @@
         <p class="texto" id="creditos-texto">
           Prefeitura de Maricá. Dados e metodologia: equipe do Estudo Estratégico de adaptação climática.
         </p>
-        <p class="texto nota">Versão 3.4.0 do portal.</p>
+        <p class="texto nota">Versão 3.5.0 do portal.</p>
       </section>
 
     </div>
@@ -570,15 +576,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <!-- Ordem obrigatória: cada arquivo usa o anterior. Ao alterar qualquer um deles,
      aumente o ?v= de TODOS para os visitantes não ficarem com a versão em cache. -->
-<script src="js/config.js?v=3.4.0"></script>
-<script src="js/util.js?v=3.4.0"></script>
-<script src="js/api.js?v=3.4.0"></script>
-<script src="js/mapa.js?v=3.4.0"></script>
-<script src="js/ferramentas.js?v=3.4.0"></script>
-<script src="js/painel.js?v=3.4.0"></script>
-<script src="js/fichas.js?v=3.4.0"></script>
-<script src="js/desenho.js?v=3.4.0"></script>
-<script src="js/auxiliares.js?v=3.4.0"></script>
-<script src="js/app.js?v=3.4.0"></script>
+<script src="js/config.js?v=3.5.0"></script>
+<script src="js/util.js?v=3.5.0"></script>
+<script src="js/api.js?v=3.5.0"></script>
+<script src="js/mapa.js?v=3.5.0"></script>
+<script src="js/ferramentas.js?v=3.5.0"></script>
+<script src="js/painel.js?v=3.5.0"></script>
+<script src="js/fichas.js?v=3.5.0"></script>
+<script src="js/desenho.js?v=3.5.0"></script>
+<script src="js/auxiliares.js?v=3.5.0"></script>
+<script src="js/app.js?v=3.5.0"></script>
 </body>
 </html>

@@ -37,6 +37,7 @@ window.GEOPORTAL_CONFIG = {
   RPC_SBN_DO_TEMA: 'sbn_do_tema',           // parâmetro tipado p_tema (smallint)
   RPC_FICHA: 'ficha_sbn',                   // parâmetro p_slug (text)
   RPC_FUNCOES: 'sbn_funcoes',               // as 20 funções da grade da ficha
+  FICHAS_PASTA: 'img/fichas/',              // fichas finais em WebP, nomeadas pelo slug (v3.5.0)
 
   // ---- Camadas auxiliares (scripts 07a–07d) --------------------------
   RPC_CAMADA_AUXILIAR: 'camada_auxiliar',   // p_camada: bairros | unidades_conservacao | corpos_hidricos | zoneamento | zoneamento_pontos | zoneamento_viario
@@ -51,11 +52,14 @@ window.GEOPORTAL_CONFIG = {
   ZOOM_INICIAL: 11,
 
   // ---- Mapas base ------------------------------------------------------
-  // Opcional: chave da CARTO. Desde 2024 o endpoint gratuito sem chave
-  // devolve tiles com a marca d'água "API KEY REQUIRED"; por isso os mapas
-  // "Claro" e "Escuro" usam a Esri por padrão. Preenchendo esta chave
-  // (conta gratuita em carto.com/basemaps), as opções CARTO aparecem na lista.
-  // Atenção: tal como a chave acima, ela fica visível no navegador.
+  // Opcional: chave da CARTO (Voyager, Positron e Dark Matter).
+  // Sem chave, a CARTO devolve tiles com a marca d'água "API KEY REQUIRED",
+  // por isso essas opções só aparecem quando a chave estiver preenchida.
+  // A chave dos mapas base da CARTO é PÚBLICA por natureza: ela vai no endereço
+  // de cada tile e qualquer visitante pode vê-la — não é senha nem a chave do
+  // banco. Gratuita até 5 milhões de tiles/mês (uso não comercial).
+  // Pedido da chave: https://carto.com/basemaps/apikey
+  // Cole a chave entre as aspas, por exemplo:  CARTO_API_KEY: 'abc123...',
   CARTO_API_KEY: '',
 
   // ---- Limites de proteção do navegador --------------------------------

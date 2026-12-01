@@ -155,12 +155,20 @@ window.SIGWEB = window.SIGWEB || {};
   }
 
   // =================== 2. MAPAS BASE ==================================
-  // A CARTO fechou o endpoint gratuito sem chave: as URLs antigas continuam
-  // respondendo HTTP 200, mas com um tile de marca d'água "API KEY REQUIRED".
-  // Por isso "Claro" e "Escuro" usam os Canvas da Esri, que não pedem chave.
+  /*  v3.5.0 — catálogo em quatro grupos. Todos são XYZ em EPSG:3857.
+      * Sem chave: Esri (Canvas, Ruas, Topográfico, Imagem + referência),
+        OpenStreetMap (padrão e Humanitário) e OpenTopoMap.
+      * Com chave (CFG.CARTO_API_KEY): Voyager, Positron e Dark Matter.
+        A CARTO passou a exigir chave em 2025-26; sem ela o servidor responde
+        HTTP 200 com um tile de marca d'água "API KEY REQUIRED" — por isso as
+        opções CARTO só aparecem quando a chave existe. Formato oficial:
+        https://basemaps.cartocdn.com/rastertiles/<estilo>/{z}/{x}/{y}.png?key=CHAVE
+      * "rotulos" pode ser uma URL ou uma lista: camadas por cima da base
+        (nomes de ruas e lugares sobre a imagem de satélite, por exemplo).   */
   var ESRI = 'https://services.arcgisonline.com/ArcGIS/rest/services/';
   var CRED_ESRI = 'Tiles © Esri — Esri, HERE, Garmin, © OpenStreetMap contributors';
-  var TILE_EXEMPLO = { z: 11, x: 781, y: 1159 };   // um tile sobre Maricá, para as miniaturas
+  var CRED_OSM = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  var TILE_EXEMPLO = { z: 12, x: 1560, y: 2316 };   // um tile sobre Maricá, para as miniaturas
 
   function urlExemplo(modelo) {
     return modelo
@@ -168,34 +176,55 @@ window.SIGWEB = window.SIGWEB || {};
       .replace(/\{[a-z]-[a-z]\}/, 'a');
   }
 
+  var GRUPOS_BASE = { neutro: 'Neutros (realçam os dados)', ruas: 'Ruas', relevo: 'Relevo', imagem: 'Imagem de satélite' };
+
   var BASEMAPS = [
-    { id: 'claro', nome: 'Claro', padrao: true,
+    { id: 'claro', nome: 'Claro', grupo: 'neutro', padrao: true,
       url: ESRI + 'Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
       rotulos: ESRI + 'Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
       attributions: CRED_ESRI },
-    { id: 'escuro', nome: 'Escuro',
+    { id: 'escuro', nome: 'Escuro', grupo: 'neutro',
       url: ESRI + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
       rotulos: ESRI + 'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
       attributions: CRED_ESRI },
-    { id: 'osm', nome: 'OpenStreetMap',
-      url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-      attributions: '© OpenStreetMap contributors' },
-    { id: 'satelite', nome: 'Satélite',
+    { id: 'esri-ruas', nome: 'Ruas (Esri)', grupo: 'ruas',
+      url: ESRI + 'World_Street_Map/MapServer/tile/{z}/{y}/{x}', attributions: CRED_ESRI },
+    { id: 'osm', nome: 'OpenStreetMap', grupo: 'ruas',
+      url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attributions: CRED_OSM },
+    { id: 'osm-hot', nome: 'OSM Humanitário', grupo: 'ruas',
+      url: 'https://{a-c}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
+      attributions: CRED_OSM + ' · estilo Humanitarian OpenStreetMap Team, hospedado por OSM France' },
+    { id: 'esri-topo', nome: 'Topográfico (Esri)', grupo: 'relevo',
+      url: ESRI + 'World_Topo_Map/MapServer/tile/{z}/{y}/{x}', attributions: CRED_ESRI },
+    { id: 'opentopomap', nome: 'OpenTopoMap', grupo: 'relevo',
+      url: 'https://{a-c}.tile.opentopomap.org/{z}/{x}/{y}.png', maxZoom: 17,
+      attributions: 'Dados: ' + CRED_OSM + ', SRTM · Estilo: © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)' },
+    { id: 'satelite', nome: 'Satélite', grupo: 'imagem',
       url: ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}',
-      attributions: 'Tiles © Esri — Maxar, Earthstar Geographics e a comunidade de usuários SIG',
-      maxZoom: 19 }
+      attributions: 'Tiles © Esri — Maxar, Earthstar Geographics e a comunidade de usuários SIG' },
+    { id: 'satelite-rotulos', nome: 'Satélite com rótulos', grupo: 'imagem',
+      url: ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      rotulos: [ESRI + 'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',
+                ESRI + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],
+      attributions: 'Tiles © Esri — Maxar, Earthstar Geographics, HERE, Garmin, © OpenStreetMap contributors' }
   ];
 
   if (CFG.CARTO_API_KEY) {
     var k = encodeURIComponent(CFG.CARTO_API_KEY);
+    var CRED_CARTO = CRED_OSM + ' © <a href="https://carto.com/attributions">CARTO</a>';
+    var carto = function (estilo) { return 'https://basemaps.cartocdn.com/rastertiles/' + estilo + '/{z}/{x}/{y}.png?key=' + k; };
+    // Voyager entra como primeira opção de "Ruas"; Positron e Dark Matter, entre os neutros.
     BASEMAPS.splice(2, 0,
-      { id: 'carto-claro', nome: 'CARTO Claro',
-        url: 'https://{a-d}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png?api_key=' + k,
-        attributions: '© OpenStreetMap contributors © CARTO' },
-      { id: 'carto-escuro', nome: 'CARTO Escuro',
-        url: 'https://{a-d}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png?api_key=' + k,
-        attributions: '© OpenStreetMap contributors © CARTO' });
+      { id: 'carto-positron', nome: 'Positron (CARTO)', grupo: 'neutro', url: carto('light_all'), attributions: CRED_CARTO, maxZoom: 20 },
+      { id: 'carto-darkmatter', nome: 'Dark Matter (CARTO)', grupo: 'neutro', url: carto('dark_all'), attributions: CRED_CARTO, maxZoom: 20 },
+      { id: 'carto-voyager', nome: 'Voyager (CARTO)', grupo: 'ruas', url: carto('voyager'), attributions: CRED_CARTO, maxZoom: 20 },
+      { id: 'carto-voyager-sr', nome: 'Voyager sem rótulos', grupo: 'ruas', url: carto('voyager_nolabels'), attributions: CRED_CARTO, maxZoom: 20 });
   }
+  // Ordem final: por grupo, mantendo a ordem dentro de cada grupo
+  var ORDEM_GRUPO = Object.keys(GRUPOS_BASE);
+  BASEMAPS = BASEMAPS.map(function (d, i) { return [d, i]; }).sort(function (a, b) {
+    return (ORDEM_GRUPO.indexOf(a[0].grupo) - ORDEM_GRUPO.indexOf(b[0].grupo)) || (a[1] - b[1]);
+  }).map(function (x) { return x[0]; });
 
   function criarBase(def) {
     function fonte(url) {
@@ -209,10 +238,8 @@ window.SIGWEB = window.SIGWEB || {};
     // e desliga o mapa base é o grupo.
     var base = new ol.layer.Tile({ source: def.fonte });
     if (!def.rotulos) { base.setVisible(false); def.layer = base; return base; }
-    def.layer = new ol.layer.Group({
-      visible: false,
-      layers: [base, new ol.layer.Tile({ source: fonte(def.rotulos) })]
-    });
+    var extras = [].concat(def.rotulos).map(function (u) { return new ol.layer.Tile({ source: fonte(u) }); });
+    def.layer = new ol.layer.Group({ visible: false, layers: [base].concat(extras) });
     return def.layer;
   }
   BASEMAPS.forEach(criarBase);
@@ -829,7 +856,7 @@ window.SIGWEB = window.SIGWEB || {};
   // =================== 8. EXPOSIÇÃO DO MÓDULO =========================
   NS.mapa = {
     map: map,
-    BASEMAPS: BASEMAPS,
+    BASEMAPS: BASEMAPS, GRUPOS_BASE: GRUPOS_BASE,
     urlExemplo: urlExemplo,
     trocarBase: trocarBase,
     baseAtual: function () { return baseAtual; },

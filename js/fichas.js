@@ -44,9 +44,19 @@
     rafId = requestAnimationFrame(function () { rafId = 0; M.map.updateSize(); });
   }
 
+  /** A ficha (proporção ~3,2:1) cabe inteira na altura disponível do painel. */
+  function ajustarFicha() {
+    var im = corpo.querySelector('[data-ficha-img]');
+    if (!im) return;
+    var acoes = corpo.querySelector('.ficha-acoes');
+    var livre = corpo.clientHeight - (acoes ? acoes.offsetHeight + 10 : 0) - 44;   // 44: margens + linha "versão em texto"
+    im.style.maxHeight = Math.max(140, livre) + 'px';
+  }
+
   function aplicarAltura(f) {
     var H = coluna.clientHeight;
     painel.style.height = Math.round(H * f) + 'px';
+    requestAnimationFrame(ajustarFicha);
     alca.setAttribute('aria-valuenow', String(Math.round(limitar(fracao) * 100)));
     alca.setAttribute('aria-valuemax', String(Math.round(maxFracao() * 100)));
     atualizarMapa();
@@ -118,6 +128,7 @@
   }
 
   function fechar() {
+    fecharZoom();
     if (!aberto) return;
     aberto = false;
     token++;                      // qualquer resposta em andamento deixa de valer
@@ -250,7 +261,9 @@
     var cartoes = ficha.lista.map(function (s) {
       var desc = String(s.descricao || '');
       if (desc.length > 150) desc = desc.slice(0, 147).replace(/\s+\S*$/, '') + '…';
-      return '<button type="button" class="sbn-cartao" style="border-left-color:' + esc(t.cor) + '" data-slug="' + esc(s.slug) + '">' +
+      var mini = urlFicha(s.slug, 'mini');
+      return '<button type="button" class="sbn-cartao com-mini" style="border-left-color:' + esc(t.cor) + '" data-slug="' + esc(s.slug) + '">' +
+        (mini ? '<img class="sbn-mini" src="' + esc(mini) + '" alt="" loading="lazy" width="520" height="346" onerror="this.remove()">' : '') +
         '<span class="t">' + esc(s.nome) + '</span>' +
         (s.grupo_funcional ? '<span class="s"><strong>' + esc(s.grupo_funcional) + '</strong></span>' : '') +
         (desc ? '<span class="s">' + esc(desc) + '</span>' : '') +
@@ -261,6 +274,160 @@
       '<p>Área ' + esc(ficha.area) + ' · ' + plural(ficha.lista.length, 'solução baseada na natureza', 'soluções baseadas na natureza') + '</p></div>' +
       '<div class="sbn-grade">' + (cartoes || '<div class="sbn-vazio">Nenhuma solução cadastrada para este tema.</div>') + '</div>';
     paraOTopo();
+  }
+
+  // ---- Fichas finais em imagem (v3.5.0) -------------------------------
+  /*  As fichas diagramadas pela equipe (PNG 7016 px) foram convertidas para
+      WebP com o nome = slug da solução no banco (ferramentas_dados/
+      processar_fichas.py):  <slug>-m.webp (1800 px, painel), <slug>.webp
+      (3508 px, ampliar/baixar) e mini/<slug>.webp (ilustração, cartões).
+      A ficha em HTML continua existindo como "versão em texto" — é ela que
+      leitores de tela e buscadores leem — e substitui a imagem se o arquivo
+      faltar.                                                                 */
+  var PASTA_FICHAS = CFG.FICHAS_PASTA || 'img/fichas/';
+  function urlFicha(slug, tam) {
+    if (!/^[a-z0-9-]{1,80}$/.test(String(slug || ''))) return '';
+    if (tam === 'mini') return PASTA_FICHAS + 'mini/' + slug + '.webp';
+    return PASTA_FICHAS + slug + (tam === 'm' ? '-m' : '') + '.webp';
+  }
+  function nomeArquivo(nome) {
+    return 'Ficha SbN - ' + String(nome || 'solucao').replace(/[\\/:*?"<>|]+/g, '-') + '.webp';
+  }
+
+  function fichaImagemHTML(d, todasFuncoes) {
+    var m = urlFicha(d.slug, 'm'), g = urlFicha(d.slug, 'g');
+    var alt = 'Ficha técnica da solução ' + d.nome + ' (tema ' + (d.tema_nome || '') +
+      '). O mesmo conteúdo está na versão em texto, logo abaixo.';
+    return '<article class="ficha-img" style="' + varsDoTema(d.tema_cor) + '" aria-label="Ficha: ' + esc(d.nome) + '">' +
+      '<div class="ficha-acoes" role="group" aria-label="Ações da ficha">' +
+        '<button type="button" class="btn btn-ferr" data-ficha-zoom>Ampliar</button>' +
+        '<a class="btn btn-ferr" href="' + esc(g) + '" download="' + esc(nomeArquivo(d.nome)) + '">Baixar a ficha</a>' +
+      '</div>' +
+      '<figure class="ficha-figura">' +
+        '<button type="button" class="ficha-img-btn" data-ficha-zoom aria-label="Ampliar a ficha ' + esc(d.nome) + '">' +
+          '<img src="' + esc(m) + '" srcset="' + esc(m) + ' 1800w, ' + esc(g) + ' 3508w" ' +
+          'sizes="(max-width: 768px) 100vw, calc(100vw - 140px)" width="1800" height="567" alt="' + esc(alt) + '" data-ficha-img>' +
+        '</button>' +
+      '</figure>' +
+      '<details class="ficha-texto"><summary>Versão em texto da ficha</summary>' + fichaHTML(d, todasFuncoes) + '</details>' +
+    '</article>';
+  }
+
+  // ---- Visualizador ampliado (tela cheia, zoom e arraste) ---------------
+  var zoom = null;
+  function criarZoom() {
+    zoom = document.createElement('div');
+    zoom.id = 'ficha-zoom';
+    zoom.hidden = true;
+    zoom.setAttribute('role', 'dialog');
+    zoom.setAttribute('aria-modal', 'true');
+    zoom.setAttribute('aria-labelledby', 'ficha-zoom-titulo');
+    zoom.innerHTML =
+      '<div class="fz-barra">' +
+        '<h2 id="ficha-zoom-titulo"></h2>' +
+        '<div class="fz-botoes">' +
+          '<button type="button" data-fz="menos" aria-label="Diminuir">−</button>' +
+          '<button type="button" data-fz="ajustar">Ajustar à tela</button>' +
+          '<button type="button" data-fz="mais" aria-label="Aumentar">+</button>' +
+          '<a data-fz="baixar" download>Baixar</a>' +
+          '<button type="button" data-fz="fechar" aria-label="Fechar">✕</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="fz-area" tabindex="0" aria-label="Ficha ampliada; arraste ou use as setas para percorrer"><img alt="" draggable="false"></div>';
+    document.body.appendChild(zoom);
+    var area = zoom.querySelector('.fz-area'), img = area.querySelector('img');
+    var escala = 1;     // 1 = ajustada à tela; máximo = tamanho real do arquivo
+
+    function ajustada() {
+      var w = area.clientWidth - 24, h = area.clientHeight - 24;
+      return Math.min(w / (img.naturalWidth || 3508), h / (img.naturalHeight || 1105));
+    }
+    function aplicar(nova, cx, cy) {
+      var base = ajustada(), max = 1 / base;              // até 100% do arquivo
+      var antes = escala;
+      escala = Math.max(1, Math.min(Math.max(max, 1), nova));
+      // mantém o ponto sob o cursor (ou o centro) no mesmo lugar
+      var rx = (area.scrollLeft + (cx == null ? area.clientWidth / 2 : cx)) / (img.offsetWidth || 1);
+      var ry = (area.scrollTop + (cy == null ? area.clientHeight / 2 : cy)) / (img.offsetHeight || 1);
+      img.style.width = Math.round((img.naturalWidth || 3508) * base * escala) + 'px';
+      area.classList.toggle('ampliada', escala > 1.001);
+      if (antes !== escala) {
+        area.scrollLeft = rx * img.offsetWidth - (cx == null ? area.clientWidth / 2 : cx);
+        area.scrollTop = ry * img.offsetHeight - (cy == null ? area.clientHeight / 2 : cy);
+      }
+    }
+    zoom.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-fz]');
+      if (!b) return;
+      var a = b.dataset.fz;
+      if (a === 'fechar') fecharZoom();
+      else if (a === 'mais') aplicar(escala * 1.6);
+      else if (a === 'menos') aplicar(escala / 1.6);
+      else if (a === 'ajustar') aplicar(1);
+    });
+    img.addEventListener('dblclick', function (e) {
+      var r = area.getBoundingClientRect();
+      aplicar(escala > 1.001 ? 1 : 1 / ajustada(), e.clientX - r.left, e.clientY - r.top);
+    });
+    area.addEventListener('wheel', function (e) {
+      if (!e.ctrlKey && !e.metaKey && escala <= 1.001 && e.deltaY > 0) return;
+      if (!e.ctrlKey && !e.metaKey && escala > 1.001) return;       // rolagem normal percorre a ficha
+      e.preventDefault();
+      var r = area.getBoundingClientRect();
+      aplicar(escala * (e.deltaY < 0 ? 1.25 : 0.8), e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+    // arrastar para percorrer (mouse); no toque, a rolagem nativa já faz isso
+    var arr = null;
+    area.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || escala <= 1.001) return;
+      arr = { x: e.clientX, y: e.clientY, l: area.scrollLeft, t: area.scrollTop };
+      e.preventDefault();      // sem isso o navegador inicia o "arrastar imagem" e interrompe o movimento
+      area.setPointerCapture(e.pointerId); area.classList.add('arrastando');
+    });
+    area.addEventListener('pointermove', function (e) {
+      if (!arr) return;
+      area.scrollLeft = arr.l - (e.clientX - arr.x); area.scrollTop = arr.t - (e.clientY - arr.y);
+    });
+    function soltar() { arr = null; area.classList.remove('arrastando'); }
+    area.addEventListener('pointerup', soltar); area.addEventListener('pointercancel', soltar);
+    // Esc fecha só o visualizador (captura: antes do Esc global, que fecharia o painel)
+    document.addEventListener('keydown', function (e) {
+      if (zoom.hidden) return;
+      if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); fecharZoom(); }
+      else if (e.key === '+' || e.key === '=') aplicar(escala * 1.6);
+      else if (e.key === '-') aplicar(escala / 1.6);
+      else if (e.key === 'Tab') {               // mantém o foco dentro do diálogo
+        var f = zoom.querySelectorAll('button, a, .fz-area'), pri = f[0], ult = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === pri) { e.preventDefault(); ult.focus(); }
+        else if (!e.shiftKey && document.activeElement === ult) { e.preventDefault(); pri.focus(); }
+      }
+    }, true);
+    window.addEventListener('resize', function () { if (!zoom.hidden) aplicar(escala); });
+    zoom._aplicar = aplicar;
+  }
+  var focoAntes = null;
+  function abrirZoom(slug, nome) {
+    if (!zoom) criarZoom();
+    focoAntes = document.activeElement;
+    var img = zoom.querySelector('.fz-area img');
+    zoom.querySelector('#ficha-zoom-titulo').textContent = nome;
+    var b = zoom.querySelector('[data-fz="baixar"]');
+    b.href = urlFicha(slug, 'g'); b.setAttribute('download', nomeArquivo(nome));
+    img.alt = 'Ficha técnica da solução ' + nome;
+    img.style.width = '';
+    zoom.hidden = false;
+    document.body.classList.add('sem-rolagem');
+    var pronto = function () { zoom._aplicar(1); };
+    img.onload = pronto;
+    img.src = urlFicha(slug, 'g');
+    if (img.complete && img.naturalWidth) pronto();
+    zoom.querySelector('[data-fz="fechar"]').focus();
+  }
+  function fecharZoom() {
+    if (!zoom || zoom.hidden) return;
+    zoom.hidden = true;
+    document.body.classList.remove('sem-rolagem');
+    if (focoAntes && focoAntes.focus) focoAntes.focus();
   }
 
   // ---- Paleta do tema (v3.3.0) ----------------------------------------
@@ -431,12 +598,28 @@
       if (meu !== token) return;
       ficha.solucao = { slug: slug, nome: r[0].nome };
       atualizarTrilha();
-      corpo.innerHTML = fichaHTML(r[0], r[1]);
+      var d = r[0];
+      corpo.innerHTML = urlFicha(d.slug, 'm') ? fichaImagemHTML(d, r[1]) : fichaHTML(d, r[1]);
+      // A ficha pede espaço: o painel sobe até o máximo permitido (60%; 70% no celular)
+      if (fracao < maxFracao()) { fracao = maxFracao(); aplicarAltura(fracao); }
+      ajustarFicha();
+      var im = corpo.querySelector('[data-ficha-img]');
+      if (im) {
+        // Sem o arquivo da ficha: mostra a ficha em texto no lugar, sem botões órfãos.
+        im.addEventListener('error', function () {
+          if (meu !== token) return;
+          corpo.innerHTML = fichaHTML(d, r[1]);
+        });
+      }
       paraOTopo();
     } catch (e) { if (meu === token) erro(e); }
   }
 
   corpo.addEventListener('click', function (e) {
+    if (e.target.closest('[data-ficha-zoom]') && ficha.solucao) {
+      abrirZoom(ficha.solucao.slug, ficha.solucao.nome);
+      return;
+    }
     var t = e.target.closest('[data-tema]'), s = e.target.closest('[data-slug]');
     if (t) abrirTema(t.dataset.tema);
     else if (s) abrirFicha(s.dataset.slug);
@@ -494,6 +677,8 @@
     mostrarConteudo: mostrarConteudo,
     fechar: fechar,
     aberto: function () { return aberto; },
+    zoomAberto: function () { return !!(zoom && !zoom.hidden); },
+    _abrirZoom: abrirZoom,
     fracao: function () { return fracao; }
   };
 

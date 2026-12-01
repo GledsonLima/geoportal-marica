@@ -1,5 +1,5 @@
 /* =====================================================================
-   SIGWEB SBN MARICÁ — folha de estilo (v3.4.0)
+   SIGWEB SBN MARICÁ — folha de estilo (v3.5.0)
 
    Tudo o que é cor, medida e fonte está no bloco :root abaixo.
    Trocar um valor ali muda o portal inteiro — ver PERSONALIZAR.md.
@@ -449,6 +449,8 @@ body {
 
 /* ---- Seletor de mapa base ---------------------------------------- */
 .basemap-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.basemap-grupo { grid-column: 1 / -1; margin: 8px 0 -2px 0; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--cor-texto-suave); }
+.basemap-grupo:first-child { margin-top: 0; }
 .basemap-item {
   display: flex; flex-direction: column; align-items: center; gap: 6px;
   padding: 8px 6px; border: 2px solid var(--cor-borda); border-radius: var(--raio);
@@ -709,6 +711,50 @@ body {
 .rel-tema i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 .rel-vazio { color: var(--cor-texto-suave); }
 .rel-nota { font-size: 0.76rem; color: var(--cor-texto-suave); line-height: 1.5; margin: 14px 0 0 0; }
+
+
+/* ---- Fichas finais em imagem (v3.5.0) ------------------------------ */
+.sbn-cartao.com-mini { padding-top: 0; overflow: hidden; }
+.sbn-mini {
+  display: block; width: calc(100% + 28px); margin: 0 -14px 4px -14px; height: auto; aspect-ratio: 3 / 2;
+  object-fit: cover; background: #f4f1ea; border-bottom: 1px solid var(--cor-borda);
+}
+.ficha-img { max-width: 1600px; }
+.ficha-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.ficha-acoes .btn { width: auto; margin: 0; padding: 7px 14px; text-decoration: none; display: inline-flex; align-items: center; }
+.ficha-figura { margin: 0; }
+.ficha-img-btn {
+  display: block; width: 100%; padding: 0; border: 1px solid var(--cor-borda); border-radius: var(--raio);
+  background: #fbfaf7; cursor: zoom-in; overflow: hidden; box-shadow: var(--sombra-grupo); width: fit-content; max-width: 100%; margin: 0 auto;
+}
+.ficha-img-btn img { display: block; width: auto; max-width: 100%; height: auto; margin: 0 auto; }
+.ficha-img-btn:focus-visible { outline: 3px solid var(--cor-primaria); outline-offset: 2px; }
+.ficha-texto { margin-top: 14px; border-top: 1px solid var(--cor-borda); padding-top: 8px; }
+.ficha-texto > summary { cursor: pointer; font-size: 0.85rem; color: var(--cor-texto-suave); padding: 4px 0; }
+.ficha-texto[open] > summary { margin-bottom: 12px; }
+
+/* Visualizador ampliado: tela cheia, fundo escuro, rolagem/arraste para percorrer */
+body.sem-rolagem { overflow: hidden; }
+#ficha-zoom { position: fixed; inset: 0; z-index: 2000; background: #12181f; display: flex; flex-direction: column; }
+#ficha-zoom[hidden] { display: none !important; }
+.fz-barra { display: flex; align-items: center; gap: 12px; padding: 8px 12px; color: #fff; flex-wrap: wrap; }
+.fz-barra h2 { flex: 1; min-width: 0; margin: 0; font-size: 1rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fz-botoes { display: flex; gap: 6px; }
+.fz-botoes button, .fz-botoes a {
+  background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.28); border-radius: 6px;
+  padding: 6px 12px; font: inherit; font-size: 0.85rem; cursor: pointer; text-decoration: none; min-width: 36px; text-align: center;
+}
+.fz-botoes button:hover, .fz-botoes a:hover { background: rgba(255,255,255,0.22); }
+.fz-botoes :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.fz-area { flex: 1; min-height: 0; overflow: auto; display: flex; padding: 12px; outline: none; touch-action: pan-x pan-y pinch-zoom; }
+.fz-area img { -webkit-user-drag: none; user-select: none; margin: auto; display: block; background: #fff; border-radius: 4px; cursor: zoom-in; max-width: none; height: auto; }
+.fz-area.ampliada img { cursor: grab; }
+.fz-area.ampliada.arrastando img { cursor: grabbing; }
+@media (max-width: 768px) {
+  .fz-barra h2 { flex-basis: 100%; }
+  .fz-botoes { width: 100%; }
+  .fz-botoes button, .fz-botoes a { flex: 1; }
+}
 
 /* ---- Ficha ---------------------------------------------------------- */
 .ficha { color: var(--cor-ficha); }

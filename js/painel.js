@@ -250,8 +250,15 @@ window.SIGWEB = window.SIGWEB || {};
   // =================== 5. SELETOR DE MAPA BASE ========================
   function montarSeletorMapaBase() {
     var lista = $('basemap-list');
+    // Um subtítulo por grupo (Neutros, Ruas, Relevo, Imagem); o radiogroup segue único.
+    var grupo = null;
     lista.innerHTML = M.BASEMAPS.map(function (d) {
-      return '<div class="basemap-item" role="radio" tabindex="-1" aria-checked="false" data-base="' + esc(d.id) + '">' +
+      var cab = '';
+      if (d.grupo !== grupo) {
+        grupo = d.grupo;
+        cab = '<div class="basemap-grupo" role="presentation">' + esc((M.GRUPOS_BASE || {})[grupo] || '') + '</div>';
+      }
+      return cab + '<div class="basemap-item" role="radio" tabindex="-1" aria-checked="false" data-base="' + esc(d.id) + '">' +
         '<img class="basemap-thumb" src="' + esc(M.urlExemplo(d.url)) + '" alt="" loading="lazy" width="56" height="56">' +
         '<span class="basemap-nome">' + esc(d.nome) + '</span></div>';
     }).join('');

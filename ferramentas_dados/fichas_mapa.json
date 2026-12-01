@@ -1,0 +1,260 @@
+{
+ "jardim-filtrante": {
+  "tema": 1,
+  "nome_banco": "Jardim filtrante",
+  "nome_ficha": "Jardim Filtrante",
+  "arquivo": "SBN_Cat#U00e1logo - Jardim Filtrante.png"
+ },
+ "biovaleta": {
+  "tema": 1,
+  "nome_banco": "Biovaleta",
+  "nome_ficha": "Biovaleta",
+  "arquivo": "SBN_Cat#U00e1logo - Biovaleta.png"
+ },
+ "jardim-de-chuva": {
+  "tema": 1,
+  "nome_banco": "Jardim de chuva",
+  "nome_ficha": "Jardim de chuva",
+  "arquivo": "SBN_Cat#U00e1logo - Jardim de chuva.png"
+ },
+ "canteiro-pluvial-com-infiltracao": {
+  "tema": 1,
+  "nome_banco": "Canteiro pluvial com infiltração",
+  "nome_ficha": "Canteiro pluvial com infiltração",
+  "arquivo": "SBN_Cat#U00e1logo - Canteiro pluvial com infiltra#U00e7#U00e3o.png"
+ },
+ "canteiro-pluvial-sem-infiltracao": {
+  "tema": 1,
+  "nome_banco": "Canteiro pluvial sem infiltração",
+  "nome_ficha": "Canteiro pluvial sem infiltração",
+  "arquivo": "SBN_Cat#U00e1logo - Canteiro pluvial sem infiltra#U00e7#U00e3o.png"
+ },
+ "poco-de-infiltracao": {
+  "tema": 1,
+  "nome_banco": "Poço de infiltração",
+  "nome_ficha": "Poço de infiltração",
+  "arquivo": "SBN_Cat#U00e1logo - Po#U00e7o de infiltra#U00e7#U00e3o.png"
+ },
+ "trincheira-de-infiltracao": {
+  "tema": 1,
+  "nome_banco": "Trincheira de infiltração",
+  "nome_ficha": "Trincheira de infiltração",
+  "arquivo": "SBN_Cat#U00e1logo - Trincheira de infiltra#U00e7#U00e3o.png"
+ },
+ "pavimento-permeavel-ou-piso-drenante": {
+  "tema": 1,
+  "nome_banco": "Pavimento permeável ou piso drenante",
+  "nome_ficha": "Pavimento permeável ou piso drenante",
+  "arquivo": "SBN_Cat#U00e1logo - Pavimento perme#U00e1vel ou piso drenante.png"
+ },
+ "bacia-de-detencao": {
+  "tema": 1,
+  "nome_banco": "Bacia de Detenção",
+  "nome_ficha": "Bacia de Detenção",
+  "arquivo": "SBN_Cat#U00e1logo - Bacia de Deten#U00e7#U00e3o.png"
+ },
+ "bacia-de-retencao": {
+  "tema": 1,
+  "nome_banco": "Bacia de Retenção",
+  "nome_ficha": "Bacia de Retenção",
+  "arquivo": "SBN_Cat#U00e1logo - Bacia de Reten#U00e7#U00e3o.png"
+ },
+ "bacia-de-infiltracao": {
+  "tema": 1,
+  "nome_banco": "Bacia de Infiltração",
+  "nome_ficha": "Bacia de infiltração",
+  "arquivo": "SBN_Cat#U00e1logo - Bacia de infiltra#U00e7#U00e3o.png"
+ },
+ "reservatorio-anfibio": {
+  "tema": 1,
+  "nome_banco": "Reservatório Anfíbio",
+  "nome_ficha": "Reservatório anfíbio",
+  "arquivo": "SBN_Cat#U00e1logo - Reservat#U00f3rio anf#U00edbio.png"
+ },
+ "wetland-construido-para-tratamento-de-aguas-pluviais": {
+  "tema": 1,
+  "nome_banco": "Wetland construído para tratamento de águas pluviais",
+  "nome_ficha": "Wetland construído para tratamento de águas pluviais",
+  "arquivo": "SBN_Cat#U00e1logo - Wetland constru#U00eddo para tratamento de #U00e1guas pluviais.png"
+ },
+ "bacia-de-sedimentacao": {
+  "tema": 1,
+  "nome_banco": "Bacia de Sedimentação",
+  "nome_ficha": "Bacia de sedimentação",
+  "arquivo": "SBN_Cat#U00e1logo - Bacia de sedimenta#U00e7#U00e3o.png"
+ },
+ "terraco-de-chuva": {
+  "tema": 2,
+  "nome_banco": "Terraço de chuva",
+  "nome_ficha": "Terraço de chuva",
+  "arquivo": "SBN_Cat#U00e1logo - Terra#U00e7o de chuva.png"
+ },
+ "canal-de-cintura": {
+  "tema": 2,
+  "nome_banco": "Canal de cintura",
+  "nome_ficha": "Canal de cintura",
+  "arquivo": "SBN_Cat#U00e1logo - Canal de cintura.png"
+ },
+ "vegetacao-e-recomposicao-florestal-com-especies-nativas-da-m": {
+  "tema": 2,
+  "nome_banco": "Vegetação e recomposição florestal com espécies nativas da Mata Atlântica",
+  "nome_ficha": "Conservação e recomposição florestal",
+  "arquivo": "SBN_Cat#U00e1logo - Conserva#U00e7#U00e3o e recomposi#U00e7#U00e3o florestal.png"
+ },
+ "hidrossemeadura-com-biomanta": {
+  "tema": 2,
+  "nome_banco": "Hidrossemeadura com biomanta",
+  "nome_ficha": "Hidrossemeadura com biomanta",
+  "arquivo": "SBN_Cat#U00e1logo - Hidrossemeadura com biomanta.png"
+ },
+ "grade-viva": {
+  "tema": 2,
+  "nome_banco": "Grade viva",
+  "nome_ficha": "Grade viva",
+  "arquivo": "SBN_Cat#U00e1logo - Grade viva.png"
+ },
+ "solo-grampeado-verde": {
+  "tema": 2,
+  "nome_banco": "Solo grampeado verde",
+  "nome_ficha": "Solo grampeado verde",
+  "arquivo": "SBN_Cat#U00e1logo - Solo grampeado verde.png"
+ },
+ "contencao-em-geocelulas": {
+  "tema": 2,
+  "nome_banco": "Contenção em geocélulas",
+  "nome_ficha": "Contenção em geocélulas",
+  "arquivo": "SBN_Cat#U00e1logo - Conten#U00e7#U00e3o em geoc#U00e9lulas.png"
+ },
+ "gabioes-tipo-colchao": {
+  "tema": 2,
+  "nome_banco": "Gabiões tipo colchão",
+  "nome_ficha": "Gabiões tipo colchão",
+  "arquivo": "SBN_Cat#U00e1logo - Gabi#U00f5es tipo colch#U00e3o.png"
+ },
+ "muro-de-suporte-vivo-em-madeira": {
+  "tema": 2,
+  "nome_banco": "Muro de suporte vivo em madeira",
+  "nome_ficha": "Muro de suporte vivo em madeira",
+  "arquivo": "SBN_Cat#U00e1logo - Muro de suporte vivo em madeira.png"
+ },
+ "muro-de-suporte-vivo-em-madeira-tipo-cribwall": {
+  "tema": 2,
+  "nome_banco": "Muro de suporte vivo em madeira tipo cribwall",
+  "nome_ficha": "Muro de suporte vivo em madeira tipo Cribwall",
+  "arquivo": "SBN_Cat#U00e1logo - Muro de suporte vivo em madeira tipo Cribwall.png"
+ },
+ "cribwall-pre-fabricado-com-vegetacao": {
+  "tema": 2,
+  "nome_banco": "Cribwall pré-fabricado com vegetação",
+  "nome_ficha": "Cribwall pré-fabricado com vegetação",
+  "arquivo": "SBN_Cat#U00e1logo - Cribwall pr#U00e9-fabricado com vegeta#U00e7#U00e3o.png"
+ },
+ "fascinas-e-palicadas-vivas": {
+  "tema": 2,
+  "nome_banco": "Fascinas e paliçadas vivas",
+  "nome_ficha": "Fascinas e paliçadas vivas",
+  "arquivo": "SBN_Cat#U00e1logo - Fascinas e pali#U00e7adas vivas.png"
+ },
+ "faixa-de-transicao-vegetada-no-sope-das-encostas": {
+  "tema": 2,
+  "nome_banco": "Faixa de transição vegetada no sopé das encostas",
+  "nome_ficha": "Faixa de transição vegetada no sopé das encostas",
+  "arquivo": "SBN_Cat#U00e1logo - Faixa de transi#U00e7#U00e3o vegetada no sop#U00e9 das encostas.png"
+ },
+ "recuperacao-de-dunas-com-cercas-de-retencao-de-areia": {
+  "tema": 3,
+  "nome_banco": "Recuperação de dunas com cercas de retenção de areia",
+  "nome_ficha": "Recuperação de dunas com cercas de retenção de areia",
+  "arquivo": "SBN_Cat#U00e1logo - Recupera#U00e7#U00e3o de dunas com cercas de reten#U00e7#U00e3o de areia.png"
+ },
+ "revegetacao-de-restinga-com-especies-nativas": {
+  "tema": 3,
+  "nome_banco": "Revegetação de restinga com espécies nativas",
+  "nome_ficha": "Revegetação de restinga com espécies nativas",
+  "arquivo": "SBN_Cat#U00e1logo - Revegeta#U00e7#U00e3o de restinga com esp#U00e9cies nativas.png"
+ },
+ "muro-de-suporte-vivo-em-margens-fluviais": {
+  "tema": 3,
+  "nome_banco": "Muro de Suporte Vivo em Margens Fluviais",
+  "nome_ficha": "Muro de suporte vivo em margens fluviais",
+  "arquivo": "SBN_Cat#U00e1logo - Muro de suporte vivo em margens fluviais.png"
+ },
+ "step-pool": {
+  "tema": 3,
+  "nome_banco": "Step-pool",
+  "nome_ficha": "Step-pool",
+  "arquivo": "SBN_Cat#U00e1logo - Step-pool.png"
+ },
+ "recomposicao-de-vegetacao-ciliar-e-de-brejos": {
+  "tema": 3,
+  "nome_banco": "Recomposição de vegetação ciliar e de brejos",
+  "nome_ficha": "Recomposição de vegetação ciliar e de brejos",
+  "arquivo": "SBN_Cat#U00e1logo - Recomposi#U00e7#U00e3o de vegeta#U00e7#U00e3o ciliar e de brejos.png"
+ },
+ "parque-linear": {
+  "tema": 3,
+  "nome_banco": "Parque linear",
+  "nome_ficha": "Parque linear ou Parque fluvial",
+  "arquivo": "SBN_Cat#U00e1logo - Parque linear ou Parque fluvial.png"
+ },
+ "arborizacao-urbana-e-viaria": {
+  "tema": 4,
+  "nome_banco": "Arborização urbana e viária",
+  "nome_ficha": "Arborização urbana e viária",
+  "arquivo": "SBN_Cat#U00e1logo - Arboriza#U00e7#U00e3o urbana e vi#U00e1ria.png"
+ },
+ "recomposicao-de-vegetacao-nativa": {
+  "tema": 4,
+  "nome_banco": "Recomposição de vegetação nativa",
+  "nome_ficha": "Recomposição de vegetação nativa",
+  "arquivo": "SBN_Cat#U00e1logo - Recomposi#U00e7#U00e3o de vegeta#U00e7#U00e3o nativa.png"
+ },
+ "sombreamento-vegetal-em-equipamentos-publicos": {
+  "tema": 4,
+  "nome_banco": "Sombreamento vegetal em equipamentos públicos",
+  "nome_ficha": "Sombreamento vegetal em equipamentos públicos",
+  "arquivo": "SBN_Cat#U00e1logo - Sombreamento vegetal em equipamentos p#U00fablicos.png"
+ },
+ "microflorestas-urbanas-pelo-metodo-miyawaki": {
+  "tema": 4,
+  "nome_banco": "Microflorestas urbanas pelo método Miyawaki",
+  "nome_ficha": "Microflorestas urbanas pelo método Miyawaki",
+  "arquivo": "SBN_Cat#U00e1logo - Microflorestas urbanas pelo m#U00e9todo Miyawaki.png"
+ },
+ "pracas-e-parques-de-bolso-vegetados": {
+  "tema": 4,
+  "nome_banco": "Praças e parques de bolso vegetados",
+  "nome_ficha": "Praças e parques de bolso vegetados",
+  "arquivo": "SBN_Cat#U00e1logo - Pra#U00e7as e parques de bolso vegetados.png"
+ },
+ "corredores-verdes": {
+  "tema": 4,
+  "nome_banco": "Corredores verdes",
+  "nome_ficha": "Corredores verdes",
+  "arquivo": "SBN_Cat#U00e1logo - Corredores verdes.png"
+ },
+ "wetland-construido-para-tratamento-de-efluentes": {
+  "tema": 5,
+  "nome_banco": "Wetland construído para tratamento de efluentes",
+  "nome_ficha": "Wetland construído para tratamento de efluentes",
+  "arquivo": "SBN_Cat#U00e1logo - Wetland constru#U00eddo para tratamento de efluentes.png"
+ },
+ "tanque-de-evapotranspiracao": {
+  "tema": 5,
+  "nome_banco": "Tanque de evapotranspiração",
+  "nome_ficha": "Tanque de evapotranspiração",
+  "arquivo": "SBN_Cat#U00e1logo - Tanque de evapotranspira#U00e7#U00e3o.png"
+ },
+ "circulo-de-bananeiras": {
+  "tema": 5,
+  "nome_banco": "Círculo de bananeiras",
+  "nome_ficha": "Círculo de bananeiras",
+  "arquivo": "SBN_Cat#U00e1logo - C#U00edrculo de bananeiras.png"
+ },
+ "hortas-e-quintais-produtivos-comunitarios": {
+  "tema": 5,
+  "nome_banco": "Hortas e quintais produtivos comunitários",
+  "nome_ficha": "Hortas e quintais produtivos comunitários",
+  "arquivo": "SBN_Cat#U00e1logo - Hortas e quintais produtivos comunit#U00e1rios.png"
+ }
+}
