@@ -60,7 +60,7 @@ window.GEOPORTAL_CONFIG = {
   // banco. Gratuita até 5 milhões de tiles/mês (uso não comercial).
   // Pedido da chave: https://carto.com/basemaps/apikey
   // Cole a chave entre as aspas, por exemplo:  CARTO_API_KEY: 'abc123...',
-  CARTO_API_KEY: '',
+  CARTO_API_KEY: 'cb1_47hi_1_90e91047225c1679e0e36601',
 
   // ---- Limites de proteção do navegador --------------------------------
   H3_RESOLUCAO: 10,          // resolução H3 esperada da grade
