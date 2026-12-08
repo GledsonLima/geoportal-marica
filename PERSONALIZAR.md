@@ -150,6 +150,16 @@ Ao mudar, atualize também o texto do ⓘ "Relatório de um local" em `index.htm
 **Cor das fichas** — vem de `tema_estrategico.cor`. A função `paletaDoTema`, em `js/fichas.js`,
 escurece a cor até o texto branco sobre ela passar de 4,5:1.
 
+## Mapa do relatório (v3.6.0)
+
+Tudo em `js/mapa-relatorio.js`:
+- **Tamanho e nitidez** — `LARG`/`ALT` (960 × 600 px de tela) e `PR = 2` (imagem final 1920 × 1200).
+- **Destaque do local** — `DESTAQUE` (contorno branco largo + vermelho tracejado `#bc1f28`).
+- **Enquadramento** — em `gerar()`: ponto = janela de ~1,1 × 0,76 km; área = extensão + 30% de folga; `maxZoom: 17`.
+- **Qualidade do arquivo** — `toDataURL('image/jpeg', 0.88)` (o HTML baixado fica com ~250–400 KB).
+- **Legenda** — função `legenda()`; ao criar uma camada nova, acrescente ali o símbolo dela.
+- **Limite de vértices** antes de generalizar — `MAX_VERTICES` em `js/desenho.js`.
+
 ## Camadas auxiliares (v3.4.0)
 
 **Cores do zoneamento** — objeto `ZONAS` no início de `js/auxiliares.js` (uma cor por sigla). As

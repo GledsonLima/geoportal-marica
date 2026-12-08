@@ -290,12 +290,12 @@
 
   async function analisarArea(gj, status) {
     if (turf.kinks(gj).features.length) {
-      throw new Error('As linhas da área desenhada se cruzam. Desenhe de novo, sem cruzar o contorno.');
+      throw new Error('O contorno da área se cruza (polígono inválido). Desenhe de novo sem cruzar as linhas — ou, num arquivo, corrija a geometria (no QGIS: Vetor › Ferramentas de geometria › Corrigir geometrias).');
     }
     var areaM2 = turf.area(gj);
     if (areaM2 > LIMITE_HA * 1e4) {
-      throw new Error('A área desenhada tem ' + fmtArea(areaM2) + '. O limite do relatório é ' + num(LIMITE_HA / 100, 0) +
-        ' km² (' + num(LIMITE_HA, 0) + ' ha), para que as médias continuem descrevendo um local. Desenhe uma área menor.');
+      throw new Error('A área tem ' + fmtArea(areaM2) + '. O limite do relatório é ' + num(LIMITE_HA / 100, 0) +
+        ' km² (' + num(LIMITE_HA, 0) + ' ha), para que as médias continuem descrevendo um local. Use uma área menor.');
     }
     var perim = turf.length(turf.polygonToLine(gj), { units: 'kilometers' }) * 1000;
 
@@ -310,7 +310,7 @@
       } catch (e) { console.warn('[relatório] interseção:', e); }
       if (i % 300 === 299) { status('Cruzando com a grade: ' + (i + 1) + ' de ' + cand.length + ' hexágonos…'); await pausa(); }
     }
-    if (!cels.length) throw new Error('A área desenhada está fora da área com dados de risco (limite do município).');
+    if (!cels.length) throw new Error('A área está fora da área com dados de risco (limite do município).');
 
     // Médias ponderadas pela área de interseção + distribuição da área por classe
     var valores = {}, distrib = {}, minmax = {};
@@ -401,7 +401,7 @@
     var final = M.CAMADAS[0];
     var resumo = r.tipo === 'ponto'
       ? 'Ponto em ' + num(r.lat, 5) + ', ' + num(r.lon, 5) + ' (graus, WGS 84) · hexágono ' + esc(r.celula)
-      : 'Área desenhada de ' + fmtArea(r.areaM2) + ' · perímetro ' + fmtComprimento(r.perimetroM) +
+      : (r.origem ? 'Área' : 'Área desenhada') + ' de ' + fmtArea(r.areaM2) + ' · perímetro ' + fmtComprimento(r.perimetroM) +
         ' · ' + num(r.nCelulas, 0) + ' hexágonos' +
         (r.areaCoberta < r.areaM2 * 0.98 ? ' · ' + num(100 * r.areaCoberta / r.areaM2, 0) + '% da área tem dados de risco' : '');
     var distr = r.distritos.length
@@ -436,21 +436,25 @@
 
     var somaPct = r.areas.reduce(function (s, a) { return s + (a.pct || 0); }, 0);
     var blocoAreas = '<section class="rel-bloco"><h4>Áreas prioritárias para adaptação</h4>' + (r.areas.length
-      ? (r.tipo === 'area' ? '<p>' + num(Math.min(100, somaPct), 0) + '% da área desenhada está dentro de áreas prioritárias.</p>'
+      ? (r.tipo === 'area' ? '<p>' + num(Math.min(100, somaPct), 0) + '% da área analisada está dentro de áreas prioritárias.</p>'
                            : '<p>O ponto está dentro de uma área prioritária.</p>') +
         '<table class="rel-tabela"><thead><tr><th>Área</th><th>Temas estratégicos</th>' + (r.tipo === 'area' ? '<th class="n">Sobreposição</th>' : '') +
         '</tr></thead><tbody>' + r.areas.map(function (a) {
           return '<tr><td><strong>' + esc(a.num) + '</strong></td><td>' + chipsTemas(a.temas) + '</td>' +
-            (r.tipo === 'area' ? '<td class="n">' + num(a.sobre_ha, 2) + ' ha<br><small>' + num(a.pct, 0) + '% do desenho</small></td>' : '') + '</tr>';
+            (r.tipo === 'area' ? '<td class="n">' + num(a.sobre_ha, 2) + ' ha<br><small>' + num(a.pct, 0) + '% do local</small></td>' : '') + '</tr>';
         }).join('') + '</tbody></table>'
       : '<p class="rel-vazio">O local não toca nenhuma das 60 áreas prioritárias para adaptação climática.</p>') +
       '</section>';
 
-    return '<div class="rel-cabeca"><h3>Relatório do local</h3><p>' + resumo + '</p>' + (distr ? '<p>' + distr + '</p>' : '') + '</div>' +
+    return '<div class="rel-cabeca"><h3>Relatório do local' + (r.nome ? ': ' + esc(r.nome) : '') + '</h3>' +
+      (r.origem ? '<p>Origem: arquivo <strong>' + esc(r.origem) + '</strong></p>' : '') +
+      '<p>' + resumo + '</p>' + (distr ? '<p>' + distr + '</p>' : '') +
+      (r.avisoGeom ? '<p class="rel-aviso">' + esc(r.avisoGeom) + '</p>' : '') + '</div>' +
+      (r.mapa && NS.mapaRelatorio ? NS.mapaRelatorio.blocoHTML(r.mapa, r.nome) : '') +
       '<div class="rel-grade">' + blocoRisco + blocoGrupos + blocoAreas + blocoTerritorio(r) + '</div>' +
       '<p class="rel-nota"><strong>Como ler.</strong> Valores do estudo de risco climático de Maricá na grade hexagonal H3 ' +
       '(células de ~0,015 km²). ' + (r.tipo === 'area'
-        ? 'Para a área, cada valor é a média dos hexágonos ponderada pela parte de cada um que fica dentro do desenho; '
+        ? 'Para a área, cada valor é a média dos hexágonos ponderada pela parte de cada um que fica dentro da área; '
         : '') +
       'as classes seguem as quebras naturais (Jenks) de cada camada do estudo. Médias de áreas maiores suavizam os extremos: ' +
       'consulte também a distribuição por classe. Resultado indicativo, não substitui avaliação em campo. ' +
@@ -518,7 +522,7 @@
       ext = [c[0] - d, c[1] - d, c[0] + d, c[1] + d];
     }
     var corpo = NS.fichas.mostrarConteudo({
-      titulo: r.tipo === 'ponto' ? 'Relatório do ponto' : 'Relatório da área desenhada',
+      titulo: r.nome ? 'Relatório: ' + r.nome : (r.tipo === 'ponto' ? 'Relatório do ponto' : 'Relatório da área desenhada'),
       html: '<div class="relatorio">' + acoes + corpoRelatorio(r, radar) + '</div>',
       extent: ext
     });
@@ -532,21 +536,68 @@
     });
   }
 
-  async function gerarRelatorio(feature) {
+  // ---- Normalização da geometria (desenho ou arquivo) -----------------
+  var MAX_VERTICES = 4000;     // acima disso a geometria é generalizada só para a análise
+  function contarVertices(g) {
+    var n = 0;
+    (function conta(c) { if (typeof c[0] === 'number') { n++; return; } c.forEach(conta); })(g.coordinates);
+    return n;
+  }
+  function tirarZ(c) { return typeof c[0] === 'number' ? [c[0], c[1]] : c.map(tirarZ); }
+
+  /**
+   * Prepara a geometria para o relatório. Aceita Point, Polygon e MultiPolygon
+   * (inclusive com buracos); um MultiPoint de um só ponto vira Point.
+   * Descarta a altitude (KML costuma trazer Z) e, se a geometria for muito
+   * detalhada (> MAX_VERTICES), generaliza com tolerância de ~0,5 m — invisível
+   * na escala da grade (hexágonos de ~65 m de lado) e muito mais rápido.
+   */
+  function normalizar(gj) {
+    var g = { type: gj.geometry.type, coordinates: tirarZ(gj.geometry.coordinates) }, aviso = null;
+    if (g.type === 'MultiPoint') {
+      if (g.coordinates.length !== 1) throw new Error('Esta feição tem ' + g.coordinates.length + ' pontos (multiponto). O relatório analisa um ponto ou uma área por vez: separe os pontos no arquivo ou desenhe a área que os envolve.');
+      g = { type: 'Point', coordinates: g.coordinates[0] };
+    }
+    if (g.type === 'LineString' || g.type === 'MultiLineString') {
+      throw new Error('Linhas não geram relatório: o risco é lido por área ou por ponto. Para um traçado (via, canal, trilha), crie no QGIS um buffer com a largura de interesse e envie o polígono.');
+    }
+    if (['Point', 'Polygon', 'MultiPolygon'].indexOf(g.type) < 0) throw new Error('Tipo de geometria não suportado: ' + g.type + '.');
+    var out = { type: 'Feature', properties: {}, geometry: g };
+    var nv = g.type === 'Point' ? 1 : contarVertices(g);
+    if (nv > MAX_VERTICES && turf.simplify) {
+      out = turf.simplify(out, { tolerance: 0.000005, highQuality: false, mutate: false });
+      aviso = 'A geometria tinha ' + num(nv, 0) + ' vértices e foi generalizada (tolerância de ~0,5 m) apenas para o cálculo; o efeito nas médias é desprezível.';
+    }
+    return { gj: out, aviso: aviso };
+  }
+
+  /**
+   * Gera o relatório de uma feição OpenLayers (EPSG:3857).
+   * opcoes: { nome, origem }  — usados quando a feição vem de um arquivo.
+   */
+  async function gerarRelatorio(feature, opcoes) {
+    opcoes = opcoes || {};
     var st = $('relatorio-status');
-    var status = function (t) { st.textContent = t; };
+    var status = function (t) { st.textContent = t; if (opcoes.status) opcoes.status(t); };
+    if (ocupado) { status('Já há um relatório sendo calculado — aguarde ele terminar.'); return false; }
     ocupado = true; travarRelatorio(true);
     status('Calculando o relatório…');
     try {
       if (!M.hexSource.getFeatures().length) throw new Error('A grade ainda não foi carregada.');
-      var gj = paraGeoJSON(feature);
+      var n = normalizar(paraGeoJSON(feature)), gj = n.gj;
       var r = gj.geometry.type === 'Point' ? await analisarPonto(gj, status) : await analisarArea(gj, status);
+      r.nome = opcoes.nome || null; r.origem = opcoes.origem || null; r.avisoGeom = n.aviso;
+      status('Desenhando o mapa de localização…');
+      try { r.mapa = NS.mapaRelatorio ? await NS.mapaRelatorio.gerar(feature) : null; }
+      catch (e) { console.warn('[relatório] mapa:', e); r.mapa = null; }
       mostrarRelatorio(r, gj, feature);
       status('Relatório pronto — veja o painel abaixo do mapa.');
+      return true;
     } catch (e) {
       console.error('[relatório]', e);
       status(e.message || 'Não foi possível gerar o relatório.');
-      relSource.clear();
+      if (!opcoes.origem) relSource.clear();
+      return false;
     } finally {
       ocupado = false; travarRelatorio(false);
     }
@@ -579,6 +630,14 @@
     '.rel-tema i{width:9px;height:9px;border-radius:50%;display:inline-block;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
     '.rel-radar img{max-width:420px;width:100%;display:block;margin:0 auto}.rel-nota{font-size:.78rem;color:#5b6b7b;margin-top:16px}.rel-vazio{color:#5b6b7b}' +
     '.rel-lista{margin:2px 0 8px;padding-left:18px;font-size:.88rem}.rel-zona{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    '.rel-mapa .ml-grade{display:block}.ml-figura{margin:0}.ml-figura img{width:100%;height:auto;display:block;border-radius:6px;border:1px solid #dde3e9}' +
+    '.ml-legenda{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 18px;margin-top:10px;font-size:.78rem}' +
+    '.ml-grupo b{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:#5b6b7b;margin-bottom:3px}' +
+    '.ml-grupo ul{list-style:none;margin:0;padding:0}.ml-grupo li{display:flex;align-items:center;gap:7px;margin:2px 0}' +
+    '.ml-area{display:inline-block;width:15px;height:11px;border:1.5px solid;border-radius:2px;flex-shrink:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    '.ml-linha{display:inline-block;width:18px;height:0;flex-shrink:0}.ml-ponto{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px #0004;margin:0 4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    '.ml-rodape{font-size:.72rem;color:#8396a8;margin:8px 0 0}.rel-aviso{color:#7a4a00 !important}' +
+    '@media print{body{margin:0;max-width:none}.rel-mapa{break-inside:avoid}}' +
     'footer{font-size:.75rem;color:#8396a8;margin-top:20px;border-top:1px solid #dde3e9;padding-top:8px}';
 
   function documentoHTML(imprimir) {
@@ -589,7 +648,7 @@
         chartRel.toBase64Image() + '"></div>';
     } catch (e) { console.warn('[relatório] imagem do radar:', e); }   // a tabela dos grupos continua no arquivo
     return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">' +
-      '<meta name="viewport" content="width=device-width, initial-scale=1"><title>Relatório do local — SIGWEB SBN Maricá</title>' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1"><title>Relatório do local' + (r.nome ? ' — ' + esc(r.nome) : '') + ' — SIGWEB SBN Maricá</title>' +
       '<style>' + CSS_ARQUIVO + '</style></head><body>' +
       '<header><b>SIGWEB SBN Maricá</b> · Prefeitura de Maricá</header>' + corpoRelatorio(r, img) +
       '<footer>' + (function () {
@@ -603,6 +662,7 @@
 
   function linhasCSV() {
     var r = ultimo.r, L = [['secao', 'item', 'valor', 'classe_ou_unidade']];
+    if (r.nome) L.push(['local', 'nome', r.nome, r.origem ? 'arquivo ' + r.origem : '']);
     if (r.tipo === 'ponto') {
       L.push(['local', 'latitude', r.lat, 'graus'], ['local', 'longitude', r.lon, 'graus'], ['local', 'hexagono_h3', r.celula, '']);
     } else {
@@ -639,11 +699,12 @@
 
   function exportar(tipo) {
     if (!ultimo) return;
-    var base = 'relatorio_local_' + new Date().toISOString().slice(0, 10);
+    var nomeArq = ultimo.r.nome ? String(ultimo.r.nome).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) : '';
+    var base = 'relatorio_local_' + (nomeArq ? nomeArq + '_' : '') + new Date().toISOString().slice(0, 10);
     if (tipo === 'html') NS.baixar(documentoHTML(false), base + '.html', 'text/html;charset=utf-8');
     else if (tipo === 'csv') NS.baixar(linhasCSV(), base + '.csv', 'text/csv;charset=utf-8');
     else if (tipo === 'geojson') {
-      var r = ultimo.r, props = { fonte: 'SIGWEB SBN Maricá', gerado_em: new Date().toISOString() };
+      var r = ultimo.r, props = { fonte: 'SIGWEB SBN Maricá', gerado_em: new Date().toISOString(), nome: r.nome || null, arquivo: r.origem || null };
       M.CAMADAS.forEach(function (cam) { props[cam.campo] = r.valores[cam.campo]; });
       props.areas_prioritarias = r.areas.map(function (a) { return a.num; });
       if (r.tipo === 'area') props.area_ha = r.areaM2 / 1e4;
@@ -663,6 +724,10 @@
     cancelarDesenho: cancelarDesenho,
     parar: parar,
     // expostos para teste
+    relatorioDeFeicao: gerarRelatorio,
+    ocupado: function () { return ocupado; },
+    _camadasInternas: function () { return [relLayer, medidaLayer]; },
+    _normalizar: normalizar,
     _gerarRelatorio: gerarRelatorio, _relSource: relSource, _medidaSource: medidaSource,
     _fmtArea: fmtArea, _fmtComprimento: fmtComprimento, LIMITE_HA: LIMITE_HA
   };

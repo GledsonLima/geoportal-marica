@@ -7,7 +7,7 @@
   <!--
   ======================================================================
   SIGWEB SBN MARICÁ — frontend estático
-  VERSÃO: v3.5.0 — fichas finais de SbN em imagem e novo catálogo de mapas base
+  VERSÃO: v3.6.0 — mapa de localização nos relatórios e relatório completo para arquivos
 
   Dados: PostgreSQL/PostGIS + API REST (PostgREST), chave pública + RLS somente leitura
   Hospedagem: GitHub Pages (arquivos estáticos, sem servidor próprio)
@@ -27,11 +27,17 @@
     ferramentas.js filtro, upload, exportação e outras camadas
     painel.js      barra superior, busca, faixa de ícones, painéis, janela de detalhes
     fichas.js      painel inferior: Área -> Tema -> lista de SbN -> ficha
+    mapa-relatorio.js  mapa de localização do relatório (camadas ligadas, escala, norte, legenda)
     desenho.js     medir distância/área e relatório de um ponto ou área desenhada
     auxiliares.js  camadas auxiliares (bairros, UCs, zoneamento, corpos hídricos)
     app.js         inicialização e ligação entre as partes
 
   CHANGELOG
+  v3.6.0 Relatório do local com mapa de localização (todas as camadas ligadas,
+         escala gráfica, norte, legenda e créditos) no painel, no HTML e no PDF;
+         "Analisar arquivo" gera o mesmo relatório para cada ponto/área do arquivo
+         (multipolígonos aceitos, altitude descartada, geometria muito detalhada
+         generalizada só para o cálculo).
   v3.5.0 Fichas finais de SbN (43, diagramadas pela equipe) exibidas como imagem,
          com ampliar (zoom e arraste), baixar e versão em texto acessível;
          cartões da lista com a ilustração. Mapas base em grupos (Neutros, Ruas,
@@ -66,7 +72,7 @@
   <title>SIGWEB SBN Maricá</title>
   <link rel="icon" href="img/logo-marica.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@9.2.4/ol.css">
-  <link rel="stylesheet" href="css/estilo.css?v=3.5.0">
+  <link rel="stylesheet" href="css/estilo.css?v=3.6.0">
 </head>
 <body>
 
@@ -392,7 +398,7 @@
         <div id="medidas-lista" class="medidas-lista" aria-live="polite"></div>
 
         <div class="ctrl-linha cab"><h3>Relatório de um local</h3><button type="button" class="info-btn" aria-expanded="false" aria-controls="info-relatorio" aria-label="Explicação: relatório de um local" title="O que é isto?"><svg class="icone" aria-hidden="true"><use href="#i-sobre"></use></svg></button></div>
-        <div class="info-texto" id="info-relatorio" hidden>Desenhe um <strong>ponto</strong> ou uma <strong>área</strong> (até 10 km² = 1.000 ha) e receba um resumo do risco climático no local — médias ponderadas pela área de cada hexágono, distribuição por classe, indicadores por grupo — e das áreas prioritárias e temas que ele toca. Uma consulta por vez. O relatório abre no painel inferior e pode ser baixado (HTML imprimível, CSV e GeoJSON).</div>
+        <div class="info-texto" id="info-relatorio" hidden>Desenhe um <strong>ponto</strong> ou uma <strong>área</strong> (até 10 km² = 1.000 ha) e receba um resumo do risco climático no local — médias ponderadas pela área de cada hexágono, distribuição por classe, indicadores por grupo — e das áreas prioritárias e temas que ele toca. Uma consulta por vez. O relatório abre no painel inferior com um <strong>mapa de localização</strong> que mostra todas as camadas ligadas no momento (com escala, norte e legenda) e pode ser baixado (HTML imprimível/PDF, CSV e GeoJSON). Para um mapa diferente, ligue ou desligue camadas e gere o relatório de novo.</div>
         <div class="botoes-ferr" role="group" aria-label="Relatório de um local">
           <button class="btn btn-ferr" type="button" data-desenho="rel-ponto" aria-pressed="false">Ponto</button>
           <button class="btn btn-ferr" type="button" data-desenho="rel-area" aria-pressed="false">Área</button>
@@ -401,7 +407,7 @@
         <div id="relatorio-status" class="status-text" role="status"></div>
 
         <div class="ctrl-linha cab"><h3>Analisar arquivo</h3><button type="button" class="info-btn" aria-expanded="false" aria-controls="info-upload" aria-label="Explicação: analisar arquivo" title="O que é isto?"><svg class="icone" aria-hidden="true"><use href="#i-sobre"></use></svg></button></div>
-        <div class="info-texto" id="info-upload" hidden><strong>KML:</strong> envie o arquivo .kml diretamente.<br><strong>Shapefile:</strong> compacte .shp, .shx, .dbf e .prj num único .zip (o .prj é obrigatório; inclua o .cpg para os acentos saírem certos).<br>Pontos, linhas e polígonos. O arquivo é processado só no seu navegador — nada é enviado ao servidor. Os valores usam a camada exibida na grade.</div>
+        <div class="info-texto" id="info-upload" hidden><strong>KML:</strong> envie o arquivo .kml diretamente.<br><strong>Shapefile:</strong> compacte .shp, .shx, .dbf e .prj num único .zip (o .prj é obrigatório; inclua o .cpg para os acentos saírem certos).<br>Pontos, linhas e polígonos. O arquivo é processado só no seu navegador — nada é enviado ao servidor. Os valores do resumo usam a camada exibida na grade.<br><strong>Relatório completo:</strong> para cada ponto ou área (polígono ou multipolígono, com ou sem buracos) há o botão <em>Gerar relatório completo</em>, que produz o mesmo relatório da ferramenta acima, com mapa, HTML, PDF, CSV e GeoJSON. Com uma única feição, ele sai automaticamente. Valem as mesmas regras: até 10 km² e um relatório por vez. Linhas: crie um <em>buffer</em> no QGIS e envie o polígono. Multipontos: separe os pontos. Geometrias muito detalhadas são generalizadas (~0,5 m) só para o cálculo.</div>
         <div class="control-group">
           <input type="file" id="upload-input" accept=".kml,.zip" aria-label="Arquivo KML ou Shapefile zip">
         </div>
@@ -465,7 +471,7 @@
         <p class="texto" id="creditos-texto">
           Prefeitura de Maricá. Dados e metodologia: equipe do Estudo Estratégico de adaptação climática.
         </p>
-        <p class="texto nota">Versão 3.5.0 do portal.</p>
+        <p class="texto nota">Versão 3.6.0 do portal.</p>
       </section>
 
     </div>
@@ -576,15 +582,16 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <!-- Ordem obrigatória: cada arquivo usa o anterior. Ao alterar qualquer um deles,
      aumente o ?v= de TODOS para os visitantes não ficarem com a versão em cache. -->
-<script src="js/config.js?v=3.5.0"></script>
-<script src="js/util.js?v=3.5.0"></script>
-<script src="js/api.js?v=3.5.0"></script>
-<script src="js/mapa.js?v=3.5.0"></script>
-<script src="js/ferramentas.js?v=3.5.0"></script>
-<script src="js/painel.js?v=3.5.0"></script>
-<script src="js/fichas.js?v=3.5.0"></script>
-<script src="js/desenho.js?v=3.5.0"></script>
-<script src="js/auxiliares.js?v=3.5.0"></script>
-<script src="js/app.js?v=3.5.0"></script>
+<script src="js/config.js?v=3.6.0"></script>
+<script src="js/util.js?v=3.6.0"></script>
+<script src="js/api.js?v=3.6.0"></script>
+<script src="js/mapa.js?v=3.6.0"></script>
+<script src="js/ferramentas.js?v=3.6.0"></script>
+<script src="js/painel.js?v=3.6.0"></script>
+<script src="js/fichas.js?v=3.6.0"></script>
+<script src="js/mapa-relatorio.js?v=3.6.0"></script>
+<script src="js/desenho.js?v=3.6.0"></script>
+<script src="js/auxiliares.js?v=3.6.0"></script>
+<script src="js/app.js?v=3.6.0"></script>
 </body>
 </html>

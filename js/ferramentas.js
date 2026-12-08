@@ -65,7 +65,9 @@ window.SIGWEB = window.SIGWEB || {};
   // continuar no banco; o site apenas não a lê mais.
 
   // =================== 3. UPLOAD E ANÁLISE ============================
+  var feicoesArquivo = [], nomeArquivo = '';    // feições OpenLayers do arquivo, na ordem das linhas
   function limparUpload() {
+    feicoesArquivo = []; nomeArquivo = '';
     M.uploadedSource.clear();
     $('upload-results').innerHTML = '';
     $('upload-status').textContent = '';
@@ -145,7 +147,20 @@ window.SIGWEB = window.SIGWEB || {};
     return { name: name, type: tipo || 'desconhecido', found: false, unsupported: true };
   }
 
-  function mostrarResultados(rows, cam) {
+  /** O relatório completo aceita ponto, polígono e multipolígono (e multiponto de um só ponto). */
+  function aceitaRelatorio(f) {
+    var g = f.geometry;
+    if (!g) return false;
+    if (g.type === 'MultiPoint') return g.coordinates.length === 1;
+    return ['Point', 'Polygon', 'MultiPolygon'].indexOf(g.type) >= 0;
+  }
+  function botaoRelatorio(i, ok) {
+    return ok
+      ? '<button type="button" class="btn btn-ferr btn-relatorio" data-rel-feicao="' + i + '">Gerar relatório completo</button>'
+      : '<div class="result-meta result-nota">Relatório completo: só para ponto ou área (linhas e multipontos: veja o ⓘ).</div>';
+  }
+
+  function mostrarResultados(rows, cam, simples) {
     $('upload-results').innerHTML =
       '<div class="result-camada">Valores de <strong>' + esc(cam.curto) + '</strong></div>' +
       rows.map(function (r) {
@@ -157,6 +172,7 @@ window.SIGWEB = window.SIGWEB || {};
         return '<div class="result-card"><div class="result-name">' + esc(r.name) +
           '</div><div class="result-meta">' + esc(r.type) + ' — fora da área com dados de risco.</div></div>';
       }
+      var idx = rows.indexOf(r);
       var cat = M.classifica(r.value, cam), extra;
       if (r.type === 'Polígono') {
         var barra = r.areaClasse.map(function (a, i) {
@@ -173,14 +189,40 @@ window.SIGWEB = window.SIGWEB || {};
         extra = '<div class="result-meta">Valor do indicador: <strong>' + num(r.value, 2) + '</strong>' +
           (r.count > 1 ? ' (média de ' + r.count + ' hexágonos)' : '') + '</div>';
       }
-      return '<div class="result-card"><div class="result-name"><span class="result-dot" style="background:' +
+      return '<div class="result-card" data-card="' + idx + '"><div class="result-name"><span class="result-dot" style="background:' +
         cat.color + ';"></span>' + esc(r.name) + '</div><div class="result-meta">' + esc(r.type) +
-        ' — ' + esc(cat.label) + '</div>' + extra + '</div>';
+        ' — ' + esc(cat.label) + '</div>' + extra + botaoRelatorio(idx, aceitaRelatorio(simples[idx])) + '</div>';
     }).join('');
+  }
+
+  /** Relatório completo (o mesmo da ferramenta "Relatório de um local") de uma feição do arquivo. */
+  async function relatorioDoArquivo(i, nome) {
+    var f = feicoesArquivo[i];
+    if (!f || !NS.desenho) return;
+    if (NS.desenho.ocupado()) { $('upload-status').textContent = 'Já há um relatório sendo calculado — aguarde.'; return; }
+    document.querySelectorAll('#upload-results .result-card').forEach(function (c) {
+      c.classList.toggle('ativo', c.dataset.card === String(i));
+    });
+    document.querySelectorAll('[data-rel-feicao]').forEach(function (b) { b.disabled = true; });
+    try {
+      var ok = await NS.desenho.relatorioDeFeicao(f, {
+        nome: nome, origem: nomeArquivo,
+        status: function (t) { $('upload-status').textContent = t; }
+      });
+      if (!ok) document.querySelectorAll('#upload-results .result-card.ativo').forEach(function (c) { c.classList.remove('ativo'); });
+    } finally {
+      document.querySelectorAll('[data-rel-feicao]').forEach(function (b) { b.disabled = false; });
+    }
   }
 
   function ligarUpload() {
     var uploadInput = $('upload-input');
+    $('upload-results').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-rel-feicao]');
+      if (!b) return;
+      var card = b.closest('.result-card');
+      relatorioDoArquivo(Number(b.dataset.relFeicao), card ? card.querySelector('.result-name').textContent.trim() : '');
+    });
     $('clear-upload-btn').addEventListener('click', function () {
       limparUpload(); uploadInput.value = '';
       if (NS.fecharInfo) NS.fecharInfo();
@@ -223,9 +265,12 @@ window.SIGWEB = window.SIGWEB || {};
           return;
         }
 
-        M.uploadedSource.addFeatures(new ol.format.GeoJSON().readFeatures(
+        // Uma feição OpenLayers por feição simples, na MESMA ordem (o botão de relatório usa o índice)
+        feicoesArquivo = new ol.format.GeoJSON().readFeatures(
           { type: 'FeatureCollection', features: simples },
-          { dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857' }));
+          { dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857' });
+        nomeArquivo = file.name;
+        M.uploadedSource.addFeatures(feicoesArquivo);
         var ext = M.uploadedSource.getExtent();
         if (ext && isFinite(ext[0])) M.map.getView().fit(ext, { padding: [40, 40, 40, 40], maxZoom: 17, duration: 500 });
 
@@ -237,8 +282,11 @@ window.SIGWEB = window.SIGWEB || {};
           $('upload-status').textContent = 'Analisando feição ' + (i + 1) + ' de ' + simples.length + '…';
           rows.push(await analisarFeicao(simples[i], i, cam));
         }
-        mostrarResultados(rows, cam);
+        mostrarResultados(rows, cam, simples);
         $('upload-status').textContent = 'Análise concluída — ' + rows.length + ' feição(ões) processada(s).';
+        // Uma só feição (o caso mais comum): o relatório completo já sai, como no desenho
+        var aptas = rows.map(function (r, i) { return r.found && aceitaRelatorio(simples[i]) ? i : -1; }).filter(function (i) { return i >= 0; });
+        if (rows.length === 1 && aptas.length === 1) await relatorioDoArquivo(0, rows[0].name);
       } catch (err) {
         console.error('[upload] erro ao processar:', err);
         $('upload-status').textContent = 'Erro ao processar o arquivo. Abra o Console (F12) para ver os detalhes técnicos.';

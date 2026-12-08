@@ -1,5 +1,5 @@
 /* =====================================================================
-   SIGWEB SBN MARICÁ — folha de estilo (v3.5.0)
+   SIGWEB SBN MARICÁ — folha de estilo (v3.6.0)
 
    Tudo o que é cor, medida e fonte está no bloco :root abaixo.
    Trocar um valor ali muda o portal inteiro — ver PERSONALIZAR.md.
@@ -755,6 +755,28 @@ body.sem-rolagem { overflow: hidden; }
   .fz-botoes { width: 100%; }
   .fz-botoes button, .fz-botoes a { flex: 1; }
 }
+
+
+/* ---- Mapa de localização do relatório (v3.6.0) ---------------------- */
+.rel-mapa { margin-top: 12px; }
+.rel-mapa .ml-grade { display: grid; grid-template-columns: minmax(0, 3fr) minmax(200px, 1fr); gap: 14px; align-items: start; }
+.ml-figura { margin: 0; }
+.ml-figura img { width: 100%; height: auto; display: block; border-radius: 6px; border: 1px solid var(--cor-borda); box-shadow: var(--sombra-grupo); }
+.ml-legenda { display: grid; gap: 10px; font-size: 0.78rem; }
+.ml-grupo b { display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--cor-texto-suave); margin-bottom: 4px; }
+.ml-grupo ul { list-style: none; margin: 0; padding: 0; }
+.ml-grupo li { display: flex; align-items: center; gap: 7px; margin: 3px 0; line-height: 1.25; }
+.ml-area { display: inline-block; width: 15px; height: 11px; border: 1.5px solid; border-radius: 2px; flex-shrink: 0; }
+.ml-linha { display: inline-block; width: 18px; height: 0; flex-shrink: 0; }
+.ml-ponto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25); margin: 0 4px; flex-shrink: 0; }
+.ml-rodape { font-size: 0.72rem; color: var(--cor-texto-fraco); margin: 8px 0 0 0; }
+.rel-aviso { color: #7a4a00 !important; }
+@media (max-width: 900px) { .rel-mapa .ml-grade { grid-template-columns: 1fr; } .ml-legenda { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); } }
+
+/* Analisar arquivo: botão de relatório por feição */
+.btn-relatorio { width: 100%; margin: 8px 0 0 0; padding: 7px; font-size: 0.82rem; }
+.result-card.ativo { border-color: var(--cor-primaria); box-shadow: 0 0 0 1px var(--cor-primaria); }
+.result-nota { margin-top: 6px; font-style: italic; }
 
 /* ---- Ficha ---------------------------------------------------------- */
 .ficha { color: var(--cor-ficha); }

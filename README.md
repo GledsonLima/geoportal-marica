@@ -3,6 +3,7 @@
 > Antes chamado "Geoportal — Mapeamento de Risco Climático de Maricá-RJ".
 > A v3.0.0 traz a identidade SIGWEB SBN Maricá: barra superior com logo e busca,
 > faixa vertical de ícones com painéis, novos mapas base e o código dividido por assunto.
+> A v3.6.0 põe um mapa de localização no relatório e gera o relatório também para arquivos KML/shapefile (Passo 12).
 > A v3.4.0 inclui as quatro camadas do índice, as áreas prioritárias, as fichas de SbN, medir, o relatório do local e as camadas auxiliares (Passos 7 a 10).
 
 
@@ -375,6 +376,26 @@ Se o site for publicado antes dos scripts 07, as camadas auxiliares mostram
 - Botões ⓘ menores.
 - **Relatório do local** ganhou o bloco *Território*: bairro(s), Unidade(s) de Conservação e
   macrozona/áreas especiais tocados, com a porcentagem da área desenhada (também no CSV).
+
+## Passo 12 — Mapa no relatório e relatório de arquivos (v3.6.0)
+
+Só o site muda; **nada a rodar no Supabase**.
+
+- **Mapa de localização** no relatório (painel, *Baixar relatório (HTML)* e *Imprimir / PDF*). Ele
+  mostra **as camadas ligadas no momento** (mapa base, grade com a camada/filtro/opacidade atuais,
+  áreas prioritárias, auxiliares, arquivo carregado), com o local em destaque (vermelho tracejado),
+  escala gráfica, norte, créditos do mapa base e uma legenda só com o que aparece no recorte.
+  Para outro mapa, ligue/desligue camadas e gere o relatório de novo.
+- **Analisar arquivo** (KML ou shapefile .zip): cada ponto ou área do arquivo ganha o botão
+  *Gerar relatório completo* — o mesmo relatório, com mapa e as quatro exportações. Com uma única
+  feição, o relatório sai sozinho.
+- **Geometrias aceitas**: ponto, polígono e multipolígono (com ou sem buracos). A altitude (Z) do
+  KML é ignorada. Multiponto só se tiver um ponto; linhas não geram relatório (faça um *buffer* no
+  QGIS). Contornos que se cruzam são recusados (QGIS: *Corrigir geometrias*). Acima de 4.000 vértices
+  a geometria é generalizada (~0,5 m) só para o cálculo, e o relatório avisa. Limite: 10 km².
+
+Arquivos alterados: `index.html`, `css/estilo.css`, `js/desenho.js`, `js/ferramentas.js` e o novo
+`js/mapa-relatorio.js`. **Não substitua o seu `js/config.js`** (ele guarda a chave da CARTO).
 
 ## Atualizar o site depois de receber uma versão nova
 
