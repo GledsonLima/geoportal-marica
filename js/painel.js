@@ -277,7 +277,60 @@ window.SIGWEB = window.SIGWEB || {};
   var grafico = null;
   var cliqueToken = 0;   // descarta respostas atrasadas se o usuário clicar em outra célula
 
-  function fecharDashboard() { cliqueToken++; dashboardOverlay.style.display = 'none'; }
+  function fecharDashboard() { cliqueToken++; dashboardOverlay.style.display = 'none'; selSource.clear(); }
+
+  // ---- Hexágono em leitura: destaque no mapa (v3.6.1) ----------------
+  // Camada "interna": não entra na legenda nem no mapa do relatório.
+  var selSource = new ol.source.Vector();
+  var selLayer = new ol.layer.Vector({
+    source: selSource, zIndex: 70,
+    style: [
+      new ol.style.Style({ stroke: new ol.style.Stroke({ color: 'rgba(255,255,255,0.95)', width: 6 }) }),
+      new ol.style.Style({ stroke: new ol.style.Stroke({ color: '#111c27', width: 2.5 }) })
+    ]
+  });
+  selLayer.set('interna', true);
+  M.map.addLayer(selLayer);
+  function destacarCelula(f) {
+    selSource.clear();
+    if (f) selSource.addFeature(new ol.Feature(f.getGeometry().clone()));
+  }
+
+  /** Onde a célula está: áreas prioritárias, feições do arquivo e local do relatório. */
+  function nomeDaFeicao(f) {
+    return f.get('name') || f.get('Name') || f.get('nome') || f.get('NOME') || 'feição sem nome';
+  }
+  function contextoDaCelula(coord) {
+    var itens = [];
+    M.areasSource.getFeaturesAtCoordinate(coord).forEach(function (a) {
+      var n = a.get('num_area');
+      var temas = (a.get('temas') || []).map(function (id) {
+        var t = M.temaPorId(id);
+        return t ? '<span class="dash-tema" style="border-color:' + esc(t.cor) + '"><i style="background:' + esc(t.cor) + '"></i>' +
+          esc(t.nome_curto || t.nome) + '</span>' : '';
+      }).join('');
+      itens.push('<div class="dash-ctx-linha"><span>Área prioritária <strong>' + esc(n) + '</strong> ' + temas + '</span>' +
+        (NS.fichas ? '<button type="button" class="btn btn-secondary btn-ctx" data-abrir-area="' + esc(n) + '">Temas e soluções</button>' : '') + '</div>');
+    });
+    var nomes = M.uploadedSource.getFeaturesAtCoordinate(coord).map(nomeDaFeicao);
+    if (nomes.length) {
+      itens.push('<div class="dash-ctx-linha"><span>Dentro de <strong>' + nomes.map(esc).join('</strong>, <strong>') +
+        '</strong> (arquivo carregado)</span></div>');
+    }
+    var rel = NS.desenho && NS.desenho._camadasInternas ? NS.desenho._camadasInternas()[0] : null;
+    if (rel && rel.getVisible() && rel.getSource().getFeaturesAtCoordinate(coord).length) {
+      itens.push('<div class="dash-ctx-linha"><span>Dentro do local do <strong>relatório</strong> aberto</span></div>');
+    }
+    var box = $('dash-contexto');
+    box.innerHTML = itens.join('');
+    box.hidden = !itens.length;
+  }
+  $('dash-contexto').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-abrir-area]');
+    if (!b || !NS.fichas) return;
+    fecharDashboard(); fecharInfo();
+    NS.fichas.abrirArea(Number(b.dataset.abrirArea));
+  });
 
   function destruirGrafico() { if (grafico) { grafico.destroy(); grafico = null; } }
 
@@ -388,7 +441,10 @@ window.SIGWEB = window.SIGWEB || {};
     }
 
     dashboardOverlay.style.display = 'flex';
-    $('dashboard-close').focus();
+    // Computador: cartão lateral, sem fundo escuro — o mapa segue clicável para comparar células.
+    // Celular: janela sobre o mapa (como antes).
+    $('dashboard-card').setAttribute('aria-modal', String(NS.ehCelular()));
+    if (NS.ehCelular()) $('dashboard-close').focus();
   }
 
   function erroNoDashboard(msg) {
@@ -406,18 +462,6 @@ window.SIGWEB = window.SIGWEB || {};
   function fecharInfo() { $('info-panel').hidden = true; }
   NS.fecharInfo = fecharInfo;
   $('info-close').addEventListener('click', fecharInfo);
-
-  function mostrarAtributos(titulo, props) {
-    var linhas = Object.keys(props)
-      .filter(function (k) { return k !== 'geometry' && k.charAt(0) !== '_'; })
-      .map(function (k) {
-        var v = props[k];
-        return '<tr><th>' + esc(k) + '</th><td>' + esc(typeof v === 'object' ? JSON.stringify(v) : v) + '</td></tr>';
-      }).join('');
-    $('info-content').innerHTML = '<div class="info-title">' + esc(titulo) + '</div>' +
-      (linhas ? '<table>' + linhas + '</table>' : '<div class="hint-text">Sem atributos.</div>');
-    $('info-panel').hidden = false;
-  }
 
   /**
    * Pop-up simples (chave do radar desligada): mostra só o que já está
@@ -450,20 +494,18 @@ window.SIGWEB = window.SIGWEB || {};
     // No celular, tocar no mapa com um painel aberto só fecha o painel.
     if (painelAtual && NS.ehCelular()) { fecharPainel(); return; }
 
-    // 1º: camadas do catálogo e upload (estão por cima da grade)
-    var achou = null;
-    M.map.forEachFeatureAtPixel(evt.pixel, function (f, layer) { achou = { f: f, layer: layer }; return true; }, {
-      hitTolerance: 4,
-      layerFilter: function (l) { return l === M.uploadedLayer; }
-    });
-    if (achou) {
-      var titulo = achou.layer === M.uploadedLayer ? 'Feição enviada' : achou.layer.get('titulo');
-      mostrarAtributos(titulo, achou.f.getProperties());
-      return;
-    }
+    // Estratégia de sobreposição (v3.6.1):
+    //  * Gráfico de radar LIGADO -> o clique sempre lê o HEXÁGONO, mesmo sob áreas prioritárias,
+    //    temas, arquivo carregado ou local do relatório. O cartão diz onde a célula está e oferece
+    //    o botão "Temas e soluções" da área.
+    //  * Radar DESLIGADO -> comportamento anterior: área prioritária primeiro, depois resumo da célula.
+    //  * Feições do arquivo não abrem mais janela de atributos (o resultado está no painel Ferramentas).
+    var radar = $('toggle-radar').checked;
 
-    // 2º: áreas prioritárias (camada limpa ou por temática) -> painel inferior
-    if (M.areasLayer.getVisible() || M.areasBaseLayer.getVisible()) {
+    // Áreas prioritárias -> painel inferior (só com o radar desligado, ou fora da grade)
+    var celulaAqui = M.hexLayer.getVisible() && M.hexSource.getFeaturesAtCoordinate(evt.coordinate)
+      .some(function (f) { return M.passaFiltro(M.valorAtivo(f)); });
+    if ((!radar || !celulaAqui) && (M.areasLayer.getVisible() || M.areasBaseLayer.getVisible())) {
       var area = null;
       M.map.forEachFeatureAtPixel(evt.pixel, function (f) { area = f; return true; }, {
         hitTolerance: 3,
@@ -485,13 +527,15 @@ window.SIGWEB = window.SIGWEB || {};
     var f = cand[0], cam = M.camadaAtiva();
 
     // Chave desligada: pop-up simples, sem consulta nova ao banco.
-    if (!$('toggle-radar').checked) {
+    if (!radar) {
       fecharDashboard();
       popupSimples(f.getProperties(), cam);
       return;
     }
 
     fecharInfo();
+    destacarCelula(f);
+    contextoDaCelula(evt.coordinate);
     abrirDashboard(f.getProperties(), cam);    // mostra já o que está em memória
     if (!M.modoLeve()) return;                 // modo completo: nada mais a buscar
     var meuToken = ++cliqueToken;
@@ -505,7 +549,7 @@ window.SIGWEB = window.SIGWEB || {};
   M.map.on('pointermove', function (evt) {
     if (evt.dragging) return;
     var hit = M.map.hasFeatureAtPixel(evt.pixel, {
-      layerFilter: function (l) { return l === M.hexLayer || l === M.areasLayer || l === M.areasBaseLayer || l === M.uploadedLayer; }
+      layerFilter: function (l) { return l === M.hexLayer || l === M.areasLayer || l === M.areasBaseLayer; }
     });
     M.map.getTargetElement().style.cursor = hit ? 'pointer' : '';
   });

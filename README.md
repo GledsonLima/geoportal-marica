@@ -397,6 +397,16 @@ Só o site muda; **nada a rodar no Supabase**.
 Arquivos alterados: `index.html`, `css/estilo.css`, `js/desenho.js`, `js/ferramentas.js` e o novo
 `js/mapa-relatorio.js`. **Não substitua o seu `js/config.js`** (ele guarda a chave da CARTO).
 
+### v3.6.1 — radar sob sobreposições
+- Com **Gráfico de radar** ligado, o clique no mapa sempre lê o **hexágono**, mesmo por baixo de áreas
+  prioritárias, temas, arquivo carregado ou local de relatório. A célula fica destacada e o cartão diz
+  onde ela está (área prioritária com botão *Temas e soluções*, feição do arquivo, relatório aberto).
+  No computador o cartão fica à direita, sem escurecer o mapa: dá para clicar em outras células e comparar.
+- Com o radar **desligado**, volta o comportamento anterior (clique na área abre temas e soluções).
+- Clicar numa feição do arquivo não abre mais a janela de atributos.
+- O relatório baixado (HTML/PDF) termina no item *Como ler*.
+Arquivos: `index.html`, `css/estilo.css`, `js/painel.js`, `js/desenho.js`, `js/mapa-relatorio.js`.
+
 ## Atualizar o site depois de receber uma versão nova
 
 1. No repositório do GitHub, use *Add file → Upload files* e arraste as pastas `css`, `js` e `img`

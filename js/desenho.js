@@ -651,11 +651,6 @@
       '<meta name="viewport" content="width=device-width, initial-scale=1"><title>Relatório do local' + (r.nome ? ' — ' + esc(r.nome) : '') + ' — SIGWEB SBN Maricá</title>' +
       '<style>' + CSS_ARQUIVO + '</style></head><body>' +
       '<header><b>SIGWEB SBN Maricá</b> · Prefeitura de Maricá</header>' + corpoRelatorio(r, img) +
-      '<footer>' + (function () {
-        var g = JSON.stringify(ultimo.gj.geometry);
-        return g.length <= 3000 ? 'Geometria do local (GeoJSON, EPSG:4326): ' + esc(g)
-          : 'A geometria do local pode ser baixada em GeoJSON no próprio portal.';
-      })() + '</footer>' +
       (imprimir ? '<script>window.onload=function(){window.print();}<\/script>' : '') +
       '</body></html>';
   }

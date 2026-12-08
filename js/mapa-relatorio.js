@@ -44,7 +44,7 @@
   /** Clona uma camada compartilhando fonte e estilo (uma camada não pode estar em dois mapas). */
   function clonar(c, ignorar) {
     var l = c.l;
-    if (ignorar.indexOf(l) >= 0) return null;
+    if (ignorar.indexOf(l) >= 0 || l.get('interna')) return null;
     var base = { source: l.getSource(), opacity: c.op, zIndex: c.z };
     if (l instanceof ol.layer.Tile) return new ol.layer.Tile(base);
     if (l instanceof ol.layer.VectorImage || l instanceof ol.layer.Vector) {

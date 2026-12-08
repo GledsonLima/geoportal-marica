@@ -1,5 +1,5 @@
 /* =====================================================================
-   SIGWEB SBN MARICÁ — folha de estilo (v3.6.0)
+   SIGWEB SBN MARICÁ — folha de estilo (v3.6.1)
 
    Tudo o que é cor, medida e fonte está no bloco :root abaixo.
    Trocar um valor ali muda o portal inteiro — ver PERSONALIZAR.md.
@@ -591,6 +591,23 @@ body {
 .dash-loading.erro { color: #b3261e; }
 .dash-radar-section { margin-top: 22px; }
 .dash-radar-wrap { position: relative; height: 320px; }
+
+/* v3.6.1 — no computador o cartão do radar fica à direita, sem fundo escuro:
+   o mapa continua visível (com o hexágono destacado) e clicável para comparar células. */
+@media (min-width: 769px) {
+  #dashboard-overlay { background: transparent; pointer-events: none; inset: 64px 12px 12px auto;
+    width: 420px; padding: 0; align-items: flex-start; justify-content: flex-end; }
+  #dashboard-card { pointer-events: auto; max-height: calc(100vh - 80px); padding: 18px 20px;
+    box-shadow: 0 10px 32px rgba(15, 25, 35, 0.28); border: 1px solid var(--cor-borda); }
+  #dashboard-card .dash-radar-wrap { height: 280px; }
+}
+.dash-contexto { margin: 2px 0 10px 0; padding: 8px 10px; background: var(--fundo-grupo, #f3f5f7);
+  border-radius: 8px; font-size: 0.8rem; display: grid; gap: 6px; }
+.dash-ctx-linha { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; line-height: 1.5; }
+.dash-tema { display: inline-flex; align-items: center; gap: 4px; border: 1px solid; border-radius: 999px;
+  padding: 0 7px; margin: 1px 2px; font-size: 0.72rem; white-space: nowrap; }
+.dash-tema i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.btn-ctx { padding: 3px 10px; font-size: 0.76rem; width: auto; margin: 0; }
 
 
 /* =====================================================================

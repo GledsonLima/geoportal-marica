@@ -7,7 +7,7 @@
   <!--
   ======================================================================
   SIGWEB SBN MARICÁ — frontend estático
-  VERSÃO: v3.6.0 — mapa de localização nos relatórios e relatório completo para arquivos
+  VERSÃO: v3.6.1 — gráfico de radar sob sobreposições; relatório termina em "Como ler"
 
   Dados: PostgreSQL/PostGIS + API REST (PostgREST), chave pública + RLS somente leitura
   Hospedagem: GitHub Pages (arquivos estáticos, sem servidor próprio)
@@ -33,6 +33,11 @@
     app.js         inicialização e ligação entre as partes
 
   CHANGELOG
+  v3.6.1 Gráfico de radar ligado: o clique sempre lê o hexágono (mesmo sob áreas,
+         temas, arquivo ou relatório), com destaque da célula, cartão lateral no
+         computador e contexto (área + botão "Temas e soluções", feição, relatório).
+         Sem janela de atributos da feição enviada. Relatório HTML/PDF termina em
+         "Como ler" (sem a geometria).
   v3.6.0 Relatório do local com mapa de localização (todas as camadas ligadas,
          escala gráfica, norte, legenda e créditos) no painel, no HTML e no PDF;
          "Analisar arquivo" gera o mesmo relatório para cada ponto/área do arquivo
@@ -72,7 +77,7 @@
   <title>SIGWEB SBN Maricá</title>
   <link rel="icon" href="img/logo-marica.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@9.2.4/ol.css">
-  <link rel="stylesheet" href="css/estilo.css?v=3.6.0">
+  <link rel="stylesheet" href="css/estilo.css?v=3.6.1">
 </head>
 <body>
 
@@ -239,7 +244,7 @@
               <label for="toggle-radar">Gráfico de radar</label></div>
             <button type="button" class="info-btn" aria-expanded="false" aria-controls="info-radar" aria-label="Explicação: gráfico de radar" title="O que é isto?"><svg class="icone" aria-hidden="true"><use href="#i-sobre"></use></svg></button>
           </div>
-          <div class="info-texto" id="info-radar" hidden>Vale só para esta camada. Ligado: ao selecionar um hexágono abre o gráfico com os indicadores daquela célula. Desligado: o clique mostra apenas um resumo com os valores, sem consulta nova ao banco.</div>
+          <div class="info-texto" id="info-radar" hidden><strong>Ligado:</strong> o clique no mapa lê o <strong>hexágono</strong>, mesmo por baixo das áreas prioritárias, dos temas, de um arquivo carregado ou do local de um relatório. Abre o gráfico com os indicadores da célula, que fica destacada no mapa, e diz em que área prioritária, feição ou relatório ela está, com um botão para abrir os temas e soluções da área. No computador, o cartão fica ao lado e o mapa continua livre: clique em outro hexágono para comparar.<br><strong>Desligado:</strong> o clique numa área prioritária abre os temas e soluções; fora delas, um resumo da célula sem consulta nova ao banco.</div>
 
           <div class="ctrl-linha">
             <span class="rotulo-ferr">Filtrando por indicador:<br><strong id="filter-camada">Índice de Risco Climático</strong></span>
@@ -471,7 +476,7 @@
         <p class="texto" id="creditos-texto">
           Prefeitura de Maricá. Dados e metodologia: equipe do Estudo Estratégico de adaptação climática.
         </p>
-        <p class="texto nota">Versão 3.6.0 do portal.</p>
+        <p class="texto nota">Versão 3.6.1 do portal.</p>
       </section>
 
     </div>
@@ -556,6 +561,8 @@
       <svg class="icone" aria-hidden="true"><use href="#i-fechar"></use></svg>
     </button>
     <div class="dash-h3id">Célula H3: <span id="dash-h3id">-</span></div>
+    <!-- v3.6.1: onde o hexágono está (área prioritária, feição do arquivo, local do relatório) -->
+    <div id="dash-contexto" class="dash-contexto" hidden></div>
 
     <div class="dash-final-wrap">
       <div class="dash-final-caption" id="dash-title">Índice de Risco Climático Final</div>
@@ -582,16 +589,16 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <!-- Ordem obrigatória: cada arquivo usa o anterior. Ao alterar qualquer um deles,
      aumente o ?v= de TODOS para os visitantes não ficarem com a versão em cache. -->
-<script src="js/config.js?v=3.6.0"></script>
-<script src="js/util.js?v=3.6.0"></script>
-<script src="js/api.js?v=3.6.0"></script>
-<script src="js/mapa.js?v=3.6.0"></script>
-<script src="js/ferramentas.js?v=3.6.0"></script>
-<script src="js/painel.js?v=3.6.0"></script>
-<script src="js/fichas.js?v=3.6.0"></script>
-<script src="js/mapa-relatorio.js?v=3.6.0"></script>
-<script src="js/desenho.js?v=3.6.0"></script>
-<script src="js/auxiliares.js?v=3.6.0"></script>
-<script src="js/app.js?v=3.6.0"></script>
+<script src="js/config.js?v=3.6.1"></script>
+<script src="js/util.js?v=3.6.1"></script>
+<script src="js/api.js?v=3.6.1"></script>
+<script src="js/mapa.js?v=3.6.1"></script>
+<script src="js/ferramentas.js?v=3.6.1"></script>
+<script src="js/painel.js?v=3.6.1"></script>
+<script src="js/fichas.js?v=3.6.1"></script>
+<script src="js/mapa-relatorio.js?v=3.6.1"></script>
+<script src="js/desenho.js?v=3.6.1"></script>
+<script src="js/auxiliares.js?v=3.6.1"></script>
+<script src="js/app.js?v=3.6.1"></script>
 </body>
 </html>
